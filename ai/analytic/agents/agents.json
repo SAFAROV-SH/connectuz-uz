@@ -1,0 +1,198 @@
+[
+  {
+    "id": "hisobotchi",
+    "name": "Hisobotchi",
+    "icon": "📊",
+    "description": "Sotuv, buyurtma, foyda, mahsulot va mijozlar bo'yicha real vaqtdagi hisobot va chuqur tahlil",
+    "enabled": true,
+    "quick": [
+      {
+        "label": "Bugungi hisobot",
+        "prompt": "Bugungi kun bo'yicha to'liq hisobot: buyurtmalar, tushum, holatlar, yetkazish turlari va kechagi kun bilan taqqoslash."
+      },
+      {
+        "label": "Haftalik sotuv",
+        "prompt": "Oxirgi 7 kunlik sotuv hisoboti: kunlik dinamika grafigi, TOP mahsulotlar, oldingi hafta bilan taqqoslash va xulosalar."
+      },
+      {
+        "label": "Oylik foyda",
+        "prompt": "Shu oy boshidan bugungacha foyda hisobi: tushum, barcha xarajatlar, sof foyda va marja. O'tgan oyning shu davri bilan taqqosla."
+      },
+      {
+        "label": "TOP mahsulotlar",
+        "prompt": "Shu oy eng ko'p sotilgan 15 ta mahsulot: dona, buyurtmalar soni, taxminiy tushum, kategoriya va brend bilan."
+      },
+      {
+        "label": "Qoldiq nazorati",
+        "prompt": "Ombor holati: tugagan va kam qolgan (1-10) faol mahsulotlar, ulardan oxirgi 30 kunda sotilganlari ustuvor."
+      },
+      {
+        "label": "Bekor qilish tahlili",
+        "prompt": "Oxirgi 30 kunda bekor qilingan buyurtmalar tahlili: ulushi, sabablari, tasdiqlash bosqichi, yetkazish va to'lov turi kesimida. Tavsiyalar ber."
+      },
+      {
+        "label": "Mijozlar",
+        "prompt": "Mijozlar tahlili: yangi ro'yxatdan o'tganlar dinamikasi, birinchi va takroriy xaridorlar, o'rtacha chek, eng faol mijozlar (oxirgi 30 kun)."
+      },
+      {
+        "label": "Konversiya",
+        "prompt": "Oxirgi 30 kun ichki konversiya voronkasi: mahsulot ko'rgan → savatga qo'shgan → buyurtma bergan → yetkazilgan foydalanuvchilar."
+      },
+      {
+        "label": "Pochtani API dan tekshir",
+        "prompt": "Yo‘ldagi barcha BTS va UzPost jo‘natmalarini API dan tekshir: bazadagi va API dagi holatni solishtir, farq qilganlarini alohida ko‘rsat."
+      }
+    ],
+    "tools": [
+      "kpi_snapshot",
+      "finance_summary",
+      "aggregate",
+      "find",
+      "count",
+      "distinct",
+      "schema",
+      "collections",
+      "set_weight",
+      "tracking_check",
+      "tracking_scan",
+      "tracking_stats",
+      "tracking_list",
+      "calculate",
+      "remember",
+      "forget"
+    ],
+    "knowledge": [
+      "connect-store.md"
+    ]
+  },
+  {
+    "id": "marketolog",
+    "name": "Marketolog",
+    "icon": "🎯",
+    "description": "Instagram, YouTube va Meta reklama tahlili: kontent, auditoriya, reklama samaradorligi, promokodlar va sotuv bilan bog‘liqlik",
+    "enabled": true,
+    "tools": [
+      "ig_overview",
+      "ig_media",
+      "ig_audience",
+      "ig_comments",
+      "ads_insights",
+      "ig_competitor",
+      "meta_graph",
+      "yt_overview",
+      "yt_videos",
+      "yt_report",
+      "yt_data",
+      "kpi_snapshot",
+      "finance_summary",
+      "aggregate",
+      "find",
+      "count",
+      "distinct",
+      "schema",
+      "collections",
+      "calculate",
+      "remember",
+      "forget"
+    ],
+    "knowledge": [
+      "instagram.md",
+      "connect-store.md"
+    ],
+    "quick": [
+      {
+        "label": "Instagram hisoboti",
+        "prompt": "Oxirgi 30 kun bo‘yicha connectmobile_uz Instagram hisoboti: reach, views, o‘zaro ta‘sirlar, yangi obunachilar dinamikasi (grafik), oldingi 30 kun bilan taqqoslash va xulosalar."
+      },
+      {
+        "label": "YouTube hisoboti",
+        "prompt": "Oxirgi 28 kun bo‘yicha YouTube kanal hisoboti: ko‘rishlar, tomosha vaqti, obunachilar dinamikasi (grafik), Shorts va oddiy videolar, TOP videolar, trafik manbalari va tavsiyalar."
+      },
+      {
+        "label": "Instagram vs YouTube",
+        "prompt": "Oxirgi 28 kunda Instagram va YouTube’ni solishtir: qamrov, ko‘rishlar, o‘zaro ta‘sir, obunachi o‘sishi va qaysi kontent qaysi platformada yaxshi ishladi. Qaysi kanalga ko‘proq kuch berish kerak?"
+      },
+      {
+        "label": "Eng yaxshi postlar",
+        "prompt": "Oxirgi 30 ta post/reelsni tahlil qil: reach, views, ER, saqlash va ulashish bo‘yicha TOP-5 va eng sust 5 ta. Nima uchun yaxshi/yomon ishlaganini va qanday kontent ko‘proq qilish kerakligini ayt."
+      },
+      {
+        "label": "Auditoriya",
+        "prompt": "connectmobile_uz auditoriyasi: yosh, jins, shaharlar bo‘yicha obunachilar va faol auditoriya. Mahsulotlarimiz (gaming aksessuarlar) uchun to‘g‘ri auditoriyami? Tavsiyalar."
+      },
+      {
+        "label": "Reklama samaradorligi",
+        "prompt": "Oxirgi 30 kunlik Meta reklama: kampaniyalar bo‘yicha sarf, reach, CTR, CPC, natijalar (actions) va narxi. Shu davrdagi ilova buyurtmalari bilan solishtir, qaysi kampaniya samarali."
+      },
+      {
+        "label": "Izohlar tahlili",
+        "prompt": "Oxirgi postlardagi izohlarni tahlil qil: mijozlar nima so‘rayapti, qanday e‘tirozlar bor, kayfiyat, javobsiz qolgan savollar va kontent g‘oyalari."
+      },
+      {
+        "label": "Kontent rejasi",
+        "prompt": "Statistikaga asoslanib keyingi 2 hafta uchun Instagram kontent rejasi tuz: format (reels/post/story), mavzu, eng yaxshi vaqt va qaysi mahsulotlarni (eng ko‘p sotilgan va ko‘rilgan) ko‘rsatish kerak."
+      },
+      {
+        "label": "Promokodlar",
+        "prompt": "Promokodlar samaradorligi: har bir kod qancha buyurtmada ishlatilgan, berilgan chegirma, keltirgan savdo, bekor qilinish ulushi. Qaysilari ishlayapti?"
+      }
+    ],
+    "placeholder": "Masalan: oxirgi oyda qaysi reels eng ko‘p obunachi olib keldi?"
+  },
+  {
+    "id": "designer",
+    "name": "Product Designer",
+    "icon": "🎨",
+    "enabled": true,
+    "description": "Mahsulot uchun 8 tagacha ideal marketplace rasmi: sahna, obyektlar, infografika. Referens rasmni Ctrl+V bilan yuboring",
+    "placeholder": "Mahsulot va nechta rasm kerakligi: masalan “Memo CX20 kuller, 6 ta rasm” — referens rasmni Ctrl+V bilan qo‘ying",
+    "builtin": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "tools": [
+      "pd_products",
+      "pd_view",
+      "pd_cutout",
+      "pd_palette",
+      "pd_page_images",
+      "pd_design",
+      "pd_queue",
+      "calculate",
+      "remember",
+      "forget"
+    ],
+    "knowledge": [
+      "design.md"
+    ],
+    "quick": [
+      {
+        "label": "TOP mahsulot",
+        "prompt": "Eng ko‘p sotilgan mahsulot uchun 5 ta ideal marketplace rasm tayyorla."
+      },
+      {
+        "label": "Gaming kategoriyasi",
+        "prompt": "Gaming aksesuar kategoriyasidagi eng ko‘p sotilgan 5 ta mahsulot uchun rasmlarni navbat bilan tayyorla."
+      },
+      {
+        "label": "Rasmi sust mahsulotlar",
+        "prompt": "Rasmlari kam (1–2 ta) yoki sifatsiz bo‘lgan, lekin sotilayotgan mahsulotlarni top va navbatga qo‘y."
+      }
+    ],
+    "attachments": true
+  },
+  {
+    "id": "omborchi",
+    "name": "Ombor nazoratchisi",
+    "icon": "📦",
+    "description": "Qoldiq prognozi, buyurtma qilish kerak bo'lgan mahsulotlar, do'kon nuqtalari kesimi",
+    "enabled": false
+  },
+  {
+    "id": "mijozlar",
+    "name": "Mijozlar tahlilchisi",
+    "icon": "👥",
+    "description": "Kogortalar, qaytish darajasi, segmentlar, qo'llab-quvvatlash va AI chat sifati",
+    "enabled": false
+  }
+]

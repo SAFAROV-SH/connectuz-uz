@@ -1,0 +1,184 @@
+{
+ "items": {
+  "6ab2ac226d6c3c1720afb0ab": {
+   "orderNumber": "ORD-KQ5ZN5AF",
+   "carrier": "BTS",
+   "name": "Bekzod Toliboyev",
+   "barcode": "019917557493",
+   "status": "Jo‘natish ofisida",
+   "at": "2026-10-14T10:30:41.853Z",
+   "by": {
+    "name": "Ibrohim",
+    "login": "admin"
+   }
+  },
+  "6a89d1732e3717c3632a11b6": {
+   "orderNumber": "ORD-CREX5NV4",
+   "carrier": "BTS",
+   "name": "Timur Sila",
+   "barcode": "019916980151",
+   "status": "Jo‘natish ofisida",
+   "at": "2026-10-14T10:35:21.286Z",
+   "by": {
+    "name": "Ibrohim",
+    "login": "admin"
+   }
+  },
+  "6a9d36bc0dea182093c5db8d": {
+   "orderNumber": "ORD-6C3388VS",
+   "carrier": "BTS",
+   "name": "Asadov Jahongir",
+   "barcode": "019917241496",
+   "status": "Jo‘natish ofisida",
+   "at": "2026-10-14T10:51:38.448Z",
+   "by": {
+    "name": "Diyor Usibjonov",
+    "login": "diyor"
+   }
+  },
+  "6a9bcabd309b9f8b04ae3497": {
+   "orderNumber": "ORD-AME3JNY8",
+   "carrier": "BTS",
+   "name": "Amirxon Narimanov",
+   "barcode": "019917232045",
+   "status": "Tashuvchi hali olmagan",
+   "at": "2026-10-14T10:56:59.484Z",
+   "by": {
+    "name": "Diyor Usibjonov",
+    "login": "diyor"
+   }
+  },
+  "6a9aa4ed36324346b3fcd71a": {
+   "orderNumber": "ORD-RQCP66AD",
+   "carrier": "BTS",
+   "name": "Bekzod Ergashev",
+   "barcode": "019917219598",
+   "status": "Tashuvchi hali olmagan",
+   "at": "2026-10-14T10:58:25.228Z",
+   "by": {
+    "name": "Diyor Usibjonov",
+    "login": "diyor"
+   }
+  },
+  "6a96bb12be5a70006a6a10f3": {
+   "orderNumber": "ORD-MYVZCF7F",
+   "carrier": "BTS",
+   "name": "Abdulloh Fazliddinov",
+   "barcode": "019917134402",
+   "status": "Jo‘natish ofisida",
+   "at": "2026-10-14T10:59:24.019Z",
+   "by": {
+    "name": "Diyor Usibjonov",
+    "login": "diyor"
+   }
+  },
+  "6a94e4d526020481e5549eea": {
+   "orderNumber": "ORD-TFYD645F",
+   "carrier": "BTS",
+   "name": "Saidmuxtor Saidmurodov",
+   "barcode": "019917112691",
+   "status": "Tashuvchi hali olmagan",
+   "at": "2026-10-14T11:00:36.545Z",
+   "by": {
+    "name": "Diyor Usibjonov",
+    "login": "diyor"
+   }
+  },
+  "6a942a5226020481e5542df0": {
+   "orderNumber": "ORD-GT8KFWK5",
+   "carrier": "BTS",
+   "name": "Chingiz Abdurasulov",
+   "barcode": "019917112527",
+   "status": "Tashuvchi hali olmagan",
+   "at": "2026-10-14T11:01:23.460Z",
+   "by": {
+    "name": "Diyor Usibjonov",
+    "login": "diyor"
+   }
+  },
+  "6a91507b26020481e552a3d7": {
+   "orderNumber": "ORD-YFRXWT5G",
+   "carrier": "BTS",
+   "name": "Fayzulloh Nomonjonov",
+   "barcode": "019917068980",
+   "status": "Jo‘natish ofisida",
+   "at": "2026-10-14T11:02:12.797Z",
+   "by": {
+    "name": "Diyor Usibjonov",
+    "login": "diyor"
+   }
+  },
+  "6a90f52bd49d4561b5a7a19d": {
+   "orderNumber": "ORD-NWQM3QA8",
+   "carrier": "BTS",
+   "name": "Farrux Berkinov",
+   "barcode": "019917063543",
+   "status": "Jo‘natish ofisida",
+   "at": "2026-10-14T11:02:47.850Z",
+   "by": {
+    "name": "Diyor Usibjonov",
+    "login": "diyor"
+   }
+  },
+  "6a8d93fc79b442bcecb8bca9": {
+   "orderNumber": "ORD-PSVU2S39",
+   "carrier": "BTS",
+   "name": "Demo Reviewer",
+   "barcode": "019917020804",
+   "status": "Tashuvchi hali olmagan",
+   "at": "2026-10-14T11:04:52.238Z",
+   "by": {
+    "name": "Diyor Usibjonov",
+    "login": "diyor"
+   }
+  },
+  "6a8a8955202a3e4ee24e4206": {
+   "orderNumber": "ORD-E6KGY9ST",
+   "carrier": "BTS",
+   "name": "Eldor Sulaymonov",
+   "barcode": "019916980156",
+   "status": "Jo‘natish ofisida",
+   "at": "2026-10-14T11:06:03.361Z",
+   "by": {
+    "name": "Diyor Usibjonov",
+    "login": "diyor"
+   }
+  },
+  "6a8844c1e52a5b8005100d1f": {
+   "orderNumber": "ORD-8EPTDC6P",
+   "carrier": "BTS",
+   "name": null,
+   "barcode": "019916966540",
+   "status": "Tashuvchi hali olmagan",
+   "at": "2026-10-14T11:06:40.511Z",
+   "by": {
+    "name": "Diyor Usibjonov",
+    "login": "diyor"
+   }
+  },
+  "6a85d3f1396f740df41f91b5": {
+   "orderNumber": "ORD-SDKU4DRW",
+   "carrier": "BTS",
+   "name": "shuhrat muh",
+   "barcode": "019917006581",
+   "status": "Tashuvchi hali olmagan",
+   "at": "2026-10-14T11:07:17.532Z",
+   "by": {
+    "name": "Diyor Usibjonov",
+    "login": "diyor"
+   }
+  },
+  "6a85bc56396f740df41f7280": {
+   "orderNumber": "ORD-4FVYS63H",
+   "carrier": "BTS",
+   "name": "Diyorbek Zaripov",
+   "barcode": "019917020055",
+   "status": "Tashuvchi hali olmagan",
+   "at": "2026-10-14T11:08:39.785Z",
+   "by": {
+    "name": "Diyor Usibjonov",
+    "login": "diyor"
+   }
+  }
+ }
+}

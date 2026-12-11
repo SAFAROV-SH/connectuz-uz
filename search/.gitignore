@@ -1,0 +1,12 @@
+node_modules/
+web/node_modules/
+.state/
+# `public/` — Vite build chiqishi (manba `web/` da). `npm run build` bilan
+# qayta yaratiladi, shuning uchun versiyalashga kirmaydi.
+public/
+*.log
+
+# Sharh rasmlari — foydalanuvchi yuklagan fayllar. Ular versiyalashga
+# kirmaydi, LEKIN o'chirilsa bazadagi havolalar sinadi: zaxira nusxa
+# olishda `uploads/` ni ham qo'shing.
+uploads/

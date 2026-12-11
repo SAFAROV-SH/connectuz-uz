@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Narx Radar</title>
+<meta name="description" content="Uzum Market, Yandex Market va Asaxiy narxlarini taqqoslash, mahsulot narxini hisoblash va tizim sozlamalari.">
+<meta name="theme-color" content="#0d0c1d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b50e8'/><path d='M7 21l5-6 4 3.5L25 10' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="root"></div>
+<script>
+// Mavzu React ishga tushishidan OLDIN qo'yiladi — aks holda sahifa avval
+// oq chizilib, keyin qoraygan bo'lardi (ko'zga uradigan chaqnash).
+//
+// "Tizim" tanlovi ham SHU YERDA hal qilinadi: `data-theme` doim aniq
+// qiymat ('light' yoki 'dark') bo'lib turadi, shuning uchun CSS da
+// `prefers-color-scheme` bloki takrorlanmaydi — tun qiymatlari bitta
+// joyda (`tokens.css`) yashaydi.
+(function () {
+  try {
+    var saved = localStorage.getItem('narx-theme') || 'system';
+    var dark = saved === 'dark' ||
+      (saved === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  } catch (e) {
+    document.documentElement.dataset.theme = 'light';   // localStorage yopiq
+  }
+})();
+</script>
+<script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

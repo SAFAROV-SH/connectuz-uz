@@ -1,0 +1,145 @@
+/* ══ Ilova qobig'i: yon panel + yuqori panel + ish maydoni ══════════ */
+
+.shell{display:flex;min-height:100vh}
+
+/* ── Yon panel ────────────────────────────────────────────────── */
+.side{
+  position:fixed;inset:0 auto 0 0;width:var(--side-w);z-index:60;
+  display:flex;flex-direction:column;
+  background:var(--side-bg);
+  border-right:1px solid var(--side-line);
+}
+/* Yuqoridan pastga sezilmas yorug'lik — tekis qora "yassi" ko'rinmasin */
+.side::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 60% at 0% 0%,rgba(107,92,233,.16),transparent 60%);
+}
+.side>*{position:relative;z-index:1}
+
+.brand{display:flex;align-items:center;gap:var(--s3);padding:var(--s5) var(--s5) var(--s4)}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  display:grid;place-items:center;color:#fff;
+  background:linear-gradient(140deg,var(--p500),#8b5cf6);
+  box-shadow:0 4px 14px rgba(107,92,233,.45);
+}
+.brand-name{font-family:var(--font-display);font-size:16px;font-weight:700;color:#fff;letter-spacing:-.02em;line-height:1.2}
+.brand-sub{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--side-tx-2)}
+
+.side-nav{flex:1;overflow-y:auto;padding:var(--s2) var(--s3) var(--s4);display:flex;flex-direction:column;gap:2px}
+.nav-group{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--side-tx-2);padding:var(--s5) var(--s3) var(--s2)}
+.nav-group:first-child{padding-top:var(--s2)}
+
+.nav-link{
+  display:flex;align-items:center;gap:var(--s3);
+  padding:9px var(--s3);border-radius:var(--r-md);
+  color:var(--side-tx);transition:background var(--t-fast),color var(--t-fast);
+}
+.nav-link:hover{background:rgba(255,255,255,.05);color:#fff}
+.nav-link svg{color:var(--side-tx-2);transition:color var(--t-fast)}
+.nav-link:hover svg{color:var(--side-tx)}
+.nav-label{font-size:14px;font-weight:500;flex:1;min-width:0}
+
+.nav-link.active{
+  background:linear-gradient(100deg,var(--p600),#7b6bf0);
+  color:#fff;font-weight:600;
+  box-shadow:0 4px 14px rgba(91,80,232,.4);
+}
+.nav-link.active svg{color:#fff}
+.nav-link.active .nav-label{font-weight:600}
+
+.side-foot{padding:var(--s3);border-top:1px solid var(--side-line);display:flex;flex-direction:column;gap:var(--s2)}
+
+.rate-card{
+  display:flex;align-items:center;gap:var(--s3);
+  padding:10px var(--s3);border-radius:var(--r-md);
+  background:rgba(255,255,255,.05);border:1px solid var(--side-line);
+  transition:background var(--t-fast);
+}
+.rate-card:hover{background:rgba(255,255,255,.08)}
+.rate-card-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(214,138,4,.18);color:#f0b23c}
+.rate-card-k{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--side-tx-2)}
+.rate-card-v{display:block;font-family:var(--font-display);font-size:14px;font-weight:700;color:#fff;line-height:1.25}
+.rate-card-go{margin-left:auto;color:var(--side-tx-2);display:grid;place-items:center}
+.rate-card:hover .rate-card-go{color:#fff}
+
+.side-health{display:flex;align-items:center;gap:var(--s2);padding:2px var(--s3) var(--s1);
+  font-size:11.5px;color:var(--side-tx-2)}
+.side-health .led{width:6px;height:6px;border-radius:50%;background:var(--n600);flex-shrink:0}
+.side-health.ok  .led{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.side-health.bad .led{background:#f2555c;box-shadow:0 0 0 3px rgba(242,85,92,.2)}
+.side-health.wait .led{animation:pulse 1.4s ease-in-out infinite}
+
+/* ── Kim kirgan (yon panel ostida) ─────────────────────────────────
+   Kurs kartasi bilan bir xil shaklda: yon panelda ikkita boshqa-boshqa
+   qutichaga o'xshab turmasin. */
+.side-user{
+  display:flex;align-items:center;gap:var(--s2);
+  padding:var(--s2) var(--s3);border-radius:var(--r-md);
+  background:rgba(255,255,255,.04);border:1px solid var(--side-line);
+}
+.side-user-ico{
+  width:28px;height:28px;flex-shrink:0;display:grid;place-items:center;
+  border-radius:var(--r-sm);background:rgba(255,255,255,.06);color:var(--p400);
+}
+.side-user .grow{flex:1;min-width:0;display:block}
+.side-user-n{
+  display:block;font-size:12.5px;font-weight:600;color:#eceefb;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.side-user-s{
+  display:block;font-size:11px;color:var(--side-tx-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.side-user-out{
+  width:28px;height:28px;flex-shrink:0;display:grid;place-items:center;
+  border-radius:var(--r-sm);color:var(--side-tx-2);
+  transition:color var(--t-fast),background var(--t-fast);
+}
+.side-user-out:hover{color:#ff9ba1;background:rgba(242,85,92,.12)}
+
+.side-scrim{display:none;position:fixed;inset:0;background:var(--scrim);z-index:55;
+  backdrop-filter:blur(2px);animation:fade var(--t) both}
+
+/* ── Ish maydoni ──────────────────────────────────────────────── */
+.main{flex:1;min-width:0;margin-left:var(--side-w);display:flex;flex-direction:column}
+
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:var(--s4);
+  height:60px;padding:0 var(--s7);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-menu{display:none;width:36px;height:36px;border-radius:var(--r-md);
+  border:1px solid var(--line);background:var(--surface);color:var(--tx-2);place-items:center}
+.topbar-title{flex:1;min-width:0;display:flex;align-items:baseline;gap:var(--s3)}
+.topbar-title h1{font-size:16px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.topbar-title p{font-size:12.5px;color:var(--tx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-actions{display:flex;align-items:center;gap:var(--s2)}
+
+.workspace{flex:1;padding:var(--s6) var(--s7) var(--s9);animation:fade-up var(--t) both}
+.workspace-narrow{max-width:1180px}
+
+@media(max-width:1080px){
+  .side{transform:translateX(-100%);transition:transform var(--t)}
+  body.nav-open .side{transform:none}
+  body.nav-open .side-scrim{display:block}
+  .main{margin-left:0}
+  .topbar-menu{display:grid}
+  .topbar{padding:0 var(--s4)}
+  .workspace{padding:var(--s5) var(--s4) var(--s8)}
+}
+@media(max-width:640px){
+  .topbar{height:56px;gap:var(--s3)}
+  .topbar-title p{display:none}
+  .workspace{padding:var(--s4) var(--s3) var(--s8)}
+}
+
+/* Yon menyudagi son belgisi (Izohlar — tasdiq kutayotganlar) */
+.nav-badge{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:var(--r-full);
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--warn-bg);color:var(--warn);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}

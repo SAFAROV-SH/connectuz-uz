@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Connect Analytic</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+  <link rel="stylesheet" href="app.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('an_theme') || 'dark';</script>
+</head>
+<body>
+  <!-- Kirish -->
+  <section id="login" class="login hidden">
+    <form id="loginForm" class="login-card">
+      <div class="logo">📊</div>
+      <h1>Connect Analytic</h1>
+      <p class="muted">AI agentlar — real vaqtdagi hisobot va tahlil</p>
+      <input id="password" type="password" placeholder="Parol" autocomplete="current-password" autofocus>
+      <button type="submit" class="btn primary">Kirish</button>
+      <div id="loginErr" class="err"></div>
+    </form>
+  </section>
+
+  <!-- Asosiy -->
+  <section id="app" class="app hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <span class="logo-sm">📊</span>
+        <div><b>Connect Analytic</b><small id="modelName" class="muted"></small></div>
+      </div>
+      <div class="side-label">Agentlar</div>
+      <div id="agents" class="agents"></div>
+      <button id="newChat" class="btn primary block">＋ Yangi suhbat</button>
+      <div class="side-label">Suhbatlar</div>
+      <div id="chats" class="chats"></div>
+      <div class="side-foot">
+        <button id="openKnowledge" class="btn ghost block">🧠 Bilim xotirasi <span id="kCount" class="badge"></span></button>
+        <button id="ytBtn" class="btn ghost block" title="YouTube kanal ulanishi">▶ YouTube <span id="ytState" class="badge">…</span></button>
+        <div class="row">
+          <button id="themeBtn" class="btn ghost" title="Mavzu">🌓</button>
+          <span id="health" class="health" title="Baza holati">●</span>
+          <button id="logout" class="btn ghost">Chiqish</button>
+        </div>
+      </div>
+    </aside>
+    <div id="scrim" class="scrim"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menuBtn" class="btn ghost menu-btn">☰</button>
+        <div class="agent-title"><span id="agentIcon"></span> <b id="agentName"></b> <small id="chatTitle" class="muted"></small></div>
+        <label class="effort" title="Tahlil chuqurligi">
+          <select id="effort">
+            <option value="medium">⚡ Tezkor</option>
+            <option value="high" selected>🎯 Standart</option>
+            <option value="xhigh">🔬 Chuqur tahlil</option>
+          </select>
+        </label>
+      </header>
+
+      <div id="messages" class="messages">
+        <div id="welcome" class="welcome">
+          <div class="welcome-icon" id="wIcon">📊</div>
+          <h2 id="wTitle">Hisobotchi</h2>
+          <p class="muted" id="wDesc"></p>
+          <div id="quick" class="quick"></div>
+        </div>
+      </div>
+
+      <div id="attachBar" class="attach-bar hidden"></div>
+      <form id="composer" class="composer">
+        <button id="attachBtn" type="button" class="btn ghost send hidden" title="Referens rasm (Ctrl+V yoki sudrab tashlash)">📎</button>
+        <input id="attachInput" type="file" accept="image/*" multiple hidden>
+        <textarea id="prompt" rows="1" placeholder="Qanday hisobot kerak? Masalan: shu hafta eng foydali kategoriya"></textarea>
+        <button id="sendBtn" type="submit" class="btn primary send" title="Yuborish (Enter)">➤</button>
+        <button id="stopBtn" type="button" class="btn danger send hidden" title="To'xtatish">■</button>
+      </form>
+    </main>
+  </section>
+
+  <!-- Bilim xotirasi -->
+  <dialog id="kDialog" class="kdialog">
+    <div class="kd-head">
+      <b>🧠 Bilim xotirasi</b>
+      <button class="btn ghost" id="kClose">✕</button>
+    </div>
+    <p class="muted small">Agent suhbatlardan o'rgangan faktlar. Har bir yangi savolda shular hisobga olinadi. Noto'g'risini o'chiring yoki tahrirlang.</p>
+    <form id="kAdd" class="kadd">
+      <input id="kFact" placeholder="Yangi bilim qo'shish, masalan: “Tushum” deganda doim bekor qilinmagan buyurtmalarni nazarda tutaman">
+      <button class="btn primary">Qo'shish</button>
+    </form>
+    <div id="kList" class="klist"></div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

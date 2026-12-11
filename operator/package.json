@@ -1,0 +1,23 @@
+{
+  "name": "connect-operator-crm",
+  "version": "1.0.0",
+  "description": "Operator CRM — buyurtmalarni telefon orqali tasdiqlash taxtasi (React + Node.js)",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "build": "npm --prefix web run build",
+    "web:install": "npm --prefix web install",
+    "web:dev": "npm --prefix web run dev",
+    "seed": "node src/seed.js",
+    "seed:reset": "node src/seed.js --reset"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.2.1",
+    "mongodb": "^7.6.0",
+    "multer": "^2.0.2",
+    "mysql2": "^3.24.5",
+    "sharp": "^0.35.4"
+  }
+}

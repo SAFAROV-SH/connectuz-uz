@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>ConnectUz Hub</title>
+  <script>
+    // Mavzu: foydalanuvchi tanlagani (light/dark), aks holda Toshkent vaqti (UTC+5)
+    // bo'yicha avto — 18:00–06:00 qora. Sahifa chizilishidan oldin qo'yiladi,
+    // aks holda noto'g'ri fon bir lahza "yonib" ketadi.
+    (function () {
+      var pref;
+      try { pref = localStorage.getItem('hub.theme'); } catch (e) {}
+      var h = new Date(Date.now() + 5 * 3600e3).getUTCHours();
+      document.documentElement.dataset.theme =
+        (pref === 'light' || pref === 'dark') ? pref : ((h >= 18 || h < 6) ? 'dark' : 'light');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css?v=3d75f546">
+</head>
+<body>
+  <header class="topbar">
+    <div class="clock" title="Toshkent vaqti">
+      <i class="fa-solid fa-sun" id="clockIcon"></i>
+      <span class="clock-time" id="time">--:--</span>
+      <span class="clock-date" id="date"></span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="toggleTheme" type="button" aria-label="Mavzuni almashtirish">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <button class="icon-btn" id="openSettings" type="button" aria-label="Sozlamalar">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="hub">
+    <header class="head">
+      <div class="brand">
+        <span class="logo"><i class="fa-solid fa-bolt"></i></span>
+        <span class="word">Connect<b>Uz</b></span>
+      </div>
+      <h1>Panelni tanlang</h1>
+    </header>
+
+    <nav class="panels">
+      <a href="https://connectuz.uz/vazifa/" class="card" data-panel="vazifa" style="--c:#2563eb; --c2:#3b82f6; --d:0">
+        <span class="icon"><i class="fa-solid fa-building"></i></span>
+        <span class="name">Ichki tizim</span>
+        <span class="go"><i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+      <a href="https://kuryer.connectmobile.uz/auth/login" class="card" data-panel="kuryer" style="--c:#ea580c; --c2:#f97316; --d:1">
+        <span class="icon"><i class="fa-solid fa-truck-fast"></i></span>
+        <span class="name">Kuryer</span>
+        <span class="go"><i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+      <a href="https://connectuz.uz/search/" class="card" data-panel="search" style="--c:#7c3aed; --c2:#8b5cf6; --d:2">
+        <span class="icon"><i class="fa-solid fa-list-check"></i></span>
+        <span class="name">PM</span>
+        <span class="go"><i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+      <a href="https://connectuz.uz/operator/" class="card" data-panel="operator" style="--c:#059669; --c2:#10b981; --d:3">
+        <span class="icon"><i class="fa-solid fa-chart-line"></i></span>
+        <span class="name">Sotuv menejer</span>
+        <span class="go"><i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+      <a href="#" class="card" style="--c:#db2777; --c2:#ec4899; --d:4">
+        <span class="icon"><i class="fa-solid fa-bullseye"></i></span>
+        <span class="name">Targeting</span>
+        <span class="go"><i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+    </nav>
+
+    <footer class="foot">&copy; <span id="year">2026</span> ConnectUz</footer>
+  </main>
+
+  <!-- Sozlamalar oynasi -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <form class="modal-box" id="credForm" role="dialog" aria-modal="true" aria-labelledby="modalTitle" autocomplete="off" novalidate>
+      <div class="modal-head">
+        <span class="modal-icon"><i class="fa-solid fa-key"></i></span>
+        <div>
+          <h2 id="modalTitle">Login va parol</h2>
+          <p id="credExp">Shu qurilmada 30 kun saqlanadi</p>
+        </div>
+        <button class="icon-btn small" type="button" data-close aria-label="Yopish"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Login</span>
+        <span class="field-box">
+          <i class="fa-regular fa-user"></i>
+          <input type="text" id="login" placeholder="Loginni kiriting" spellcheck="false" autocapitalize="off">
+          <button type="button" class="field-btn" data-copy="login" aria-label="Loginni nusxalash"><i class="fa-regular fa-copy"></i></button>
+        </span>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Parol</span>
+        <span class="field-box">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="password" placeholder="Parolni kiriting" spellcheck="false" autocapitalize="off">
+          <button type="button" class="field-btn" id="togglePass" aria-label="Parolni ko'rsatish"><i class="fa-regular fa-eye"></i></button>
+          <button type="button" class="field-btn" data-copy="password" aria-label="Parolni nusxalash"><i class="fa-regular fa-copy"></i></button>
+        </span>
+      </label>
+
+      <div class="field">
+        <span class="field-label">Mavzu</span>
+        <div class="segment" id="themeSegment" role="radiogroup" aria-label="Mavzu">
+          <button type="button" data-theme-pref="auto" role="radio"><i class="fa-solid fa-clock"></i> Avto</button>
+          <button type="button" data-theme-pref="light" role="radio"><i class="fa-solid fa-sun"></i> Kunduz</button>
+          <button type="button" data-theme-pref="dark" role="radio"><i class="fa-solid fa-moon"></i> Kecha</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="clearCred"><i class="fa-regular fa-trash-can"></i> O'chirish</button>
+        <button type="submit" class="btn primary"><i class="fa-solid fa-check"></i> Saqlash</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js?v=e59bc684" defer></script>
+</body>
+</html>

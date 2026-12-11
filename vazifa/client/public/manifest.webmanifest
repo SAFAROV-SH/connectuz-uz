@@ -1,0 +1,24 @@
+{
+  "name": "Connect Mobile — Ichki boshqaruv",
+  "short_name": "Vazifa",
+  "description": "Xodimlar, vazifalar, ogohlantirishlar va e'lonlar uchun ichki tizim.",
+  "lang": "uz",
+  "dir": "ltr",
+  "start_url": "/vazifa/",
+  "scope": "/vazifa/",
+  "id": "/vazifa/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#111321",
+  "theme_color": "#3b5bfd",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/vazifa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/vazifa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/vazifa/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Vazifalar", "url": "/vazifa/vazifalar", "icons": [{ "src": "/vazifa/icon-192.png", "sizes": "192x192" }] },
+    { "name": "E'lonlar", "url": "/vazifa/elonlar", "icons": [{ "src": "/vazifa/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

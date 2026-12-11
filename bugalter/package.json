@@ -1,0 +1,26 @@
+{
+  "name": "connect-bugalter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Connect Mobile buxgalteriya tizimi — yagona moliyaviy jurnal (TZ v1.0)",
+  "scripts": {
+    "start": "node server/src/index.js",
+    "dev:server": "node --watch server/src/index.js",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "setup": "node server/src/lib/migrate.js",
+    "sync": "node server/src/lib/sync.js --once",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "compression": "^1.8.1",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^3.0.2",
+    "mongodb": "^7.6.0",
+    "mysql2": "^3.15.4"
+  }
+}

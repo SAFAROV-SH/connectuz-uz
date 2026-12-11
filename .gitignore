@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+*.log
+*.pem
+*.key
+dist/
+build/
+.next/
+ai/analytic/data/
+ecosystem.config.cjs
+.botenv
+*.env

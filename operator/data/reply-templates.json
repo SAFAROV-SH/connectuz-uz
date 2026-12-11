@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "id": "3545ba6ab1cc",
+      "kind": "mamnun",
+      "title": "Rahmat — mahsulot yoqdi",
+      "text": "Katta rahmat, {ism}! ❤️ Xaridingiz sizga yoqqanidan juda xursandmiz. Connect Mobile’ni tanlaganingiz uchun minnatdormiz — yana kutib qolamiz! 🙌",
+      "builtin": true,
+      "createdAt": "2026-10-08T13:15:48.525Z",
+      "createdBy": "Tizim"
+    },
+    {
+      "id": "1ba7ac830d53",
+      "kind": "mamnun",
+      "title": "Batafsil izoh uchun",
+      "text": "Assalomu alaykum, {ism}! Batafsil va iliq izohingiz uchun rahmat 😊 Bunday fikrlar boshqa xaridorlarga ham to‘g‘ri tanlov qilishda yordam beradi. Mahsulot sizga uzoq va sifatli xizmat qilsin!",
+      "builtin": true,
+      "createdAt": "2026-10-08T13:15:48.525Z",
+      "createdBy": "Tizim"
+    },
+    {
+      "id": "5641759da5e7",
+      "kind": "mamnun",
+      "title": "Taklif uchun rahmat",
+      "text": "Rahmat, {ism}! ❤️ Taklifingizni albatta inobatga olamiz — xizmatimizni yaxshilashda aynan shunday fikrlar yordam beradi. Bizni kuzatib boring, yangiliklar ko‘p bo‘ladi ⚡️",
+      "builtin": true,
+      "createdAt": "2026-10-08T13:15:48.525Z",
+      "createdBy": "Tizim"
+    },
+    {
+      "id": "d1481367586d",
+      "kind": "etiroz",
+      "title": "Uzr — yordam beramiz",
+      "text": "Assalomu alaykum, {ism}. Noqulaylik uchun chin dildan uzr so‘raymiz 🙏 Muammoni tezroq hal qilishimiz uchun ilovadagi Support bo‘limiga yozing — mutaxassisimiz albatta yordam beradi.",
+      "builtin": true,
+      "createdAt": "2026-10-08T13:15:48.525Z",
+      "createdBy": "Tizim"
+    },
+    {
+      "id": "f8be977e115c",
+      "kind": "etiroz",
+      "title": "Yetkazish / qadoq muammosi",
+      "text": "Hurmatli {ism}, buyurtmangizni yetkazishda yuzaga kelgan muammo uchun uzr so‘raymiz. Bu holatni pochta xizmati bilan alohida ko‘rib chiqamiz va takrorlanmasligi uchun choralar ko‘ramiz. Qo‘shimcha savollar bo‘lsa, Support bo‘limiga yozing 🙏",
+      "builtin": true,
+      "createdAt": "2026-10-08T13:15:48.525Z",
+      "createdBy": "Tizim"
+    },
+    {
+      "id": "467dbeb677d3",
+      "kind": "etiroz",
+      "title": "Foydalanish bo‘yicha video",
+      "text": "Assalomu alaykum, {ism}! Fikringiz uchun rahmat. Mahsulotdan to‘g‘ri foydalanish bo‘yicha YouTube kanalimizda batafsil video bor — ko‘rib chiqishingizni tavsiya qilamiz. Muammo saqlanib qolsa, Support bo‘limiga yozing, albatta yordam beramiz 🙌",
+      "builtin": true,
+      "createdAt": "2026-10-08T13:15:48.525Z",
+      "createdBy": "Tizim"
+    }
+  ]
+}

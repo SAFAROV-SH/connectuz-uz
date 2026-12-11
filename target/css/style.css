@@ -1,0 +1,759 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Connect Mobile — Onboarding 1-slayd (HTML/CSS/JS ko'chirmasi)
+
+   Maket: 430×932 (iPhone Pro Max). Vue versiyasida barcha o'lchamlar
+   vw/dvh ga bog'langan — chunki u faqat telefon ekranida ishlaydi.
+   Bu yerda o'sha birliklar cqw/cqh (container units) ga o'tkazilgan va
+   `.ob-frame` qurilma viewport'i vazifasini bajaradi:
+     • telefonda — 100vw × 100dvh (ya'ni cqw === vw, cqh === dvh);
+     • desktopda — 430×932 ramka.
+   Natijada dizayn ikkala holatda ham maketdagidek, piksel-piksel bir xil.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────  Onest (design system font)  ───────────────────────── */
+@font-face {
+  font-family: "Onest";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/onest-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Onest";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/onest-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Onest";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/onest-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Onest";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/onest-cyrillic-ext.woff2") format("woff2");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F,
+    U+FE2E-FE2F;
+}
+
+/* ─────────────────────────  Reset (Tailwind preflight'ning kerakli qismi)  ───────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --ob-accent: #12a5f0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+html {
+  /* Tailwind preflight — barcha o'lchamlar shu meros qiluvchi line-height'ga
+     tayangan (masalan CTA tugmasining balandligi). */
+  line-height: 1.5;
+}
+
+body {
+  font-family: "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  color: #fff;
+  background: #000;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ═════════════  Qurilma ramkasi (container)  ═════════════
+   --w / --h — maketdagi 1vw va 1dvh ning ekvivalenti.
+   Container query birliklari qo'llab-quvvatlanmasa, pastdagi @supports
+   ularni yana vw/dvh ga qaytaradi. */
+.ob-frame {
+  --w: 1cqw;
+  --h: 1cqh;
+
+  position: relative;
+  width: 100vw;
+  height: 100vh; /* eski brauzerlar uchun */
+  height: 100dvh; /* qo'llab-quvvatlansa — shuni oladi */
+  overflow: hidden;
+  container-type: size;
+  container-name: obframe;
+  /* Ramka o'z fonini o'zi bo'yaydi — CSS qisman yuklanmay qolsa ham
+     ekran hech qachon quruq qora bo'lib qolmaydi. */
+  background: #01131f;
+}
+
+/* Container birliklari yo'q brauzerlarda — vw/dvh.
+   (Bundan ham eski brauzerlar uchun main.js o'lchab px qo'yadi.) */
+@supports not (width: 1cqw) {
+  .ob-frame {
+    --w: 1vw;
+    --h: 1dvh;
+  }
+}
+
+/* Katta ekranlar (≥500px) uchun maket faylning oxirida — u yerdagi
+   qoidalar quyidagi komponent stillarini qayta yozishi kerak, media
+   query esa spetsifikatsiyani oshirmaydi, faqat manba tartibi hal qiladi. */
+
+/* ─────────────────────────  Layout  ───────────────────────── */
+.onboarding {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Onboarding — mavzudan (light/dark) qat'i nazar doim qorong'i ko'rinishda:
+   qora fon + tepa markazdan tushuvchi ko'k yorug'lik. */
+.onboarding-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      78% 32% at 50% -2%,
+      rgba(96, 200, 255, 0.55) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      120% 62% at 50% 10%,
+      #0a6ea8 0%,
+      #05446e 32%,
+      #011a2c 60%,
+      #000 88%
+    ),
+    #000;
+}
+
+.ob-track {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ob-slides {
+  display: flex;
+  height: 100%;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.ob-slides.is-dragging {
+  transition: none;
+}
+
+.ob-slide {
+  flex: 0 0 100%;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* min-height:100% + justify-center — sig'sa markazda, sig'masa yuqoridan
+   kesilmay skroll bo'ladi (flex markazlashuvining klassik kesilish muammosi). */
+.ob-inner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: clamp(1rem, calc(7.4 * var(--w)), 2rem);
+  padding-right: clamp(1rem, calc(7.4 * var(--w)), 2rem);
+  padding-top: calc(
+    env(safe-area-inset-top) + clamp(0.75rem, calc(2 * var(--h)), 1.5rem)
+  );
+  padding-bottom: clamp(0.75rem, calc(2 * var(--h)), 1.5rem);
+}
+
+/* ─────────────────────────  1-slayd  ───────────────────────── */
+.ob-hero-bag {
+  width: 100%;
+  max-height: calc(40 * var(--h));
+  object-fit: contain;
+  object-position: center;
+}
+
+.ob-brand {
+  margin-top: clamp(1.25rem, calc(5.2 * var(--h)), 4rem);
+  font-size: clamp(2.25rem, calc(14.4 * var(--w)), 3.875rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.text-white {
+  color: #fff;
+}
+.text-accent {
+  color: var(--ob-accent);
+}
+
+.ob-lead {
+  margin-top: clamp(0.625rem, calc(1.9 * var(--h)), 1.125rem);
+  font-size: clamp(0.8125rem, calc(3.5 * var(--w)), 0.9375rem);
+  line-height: 1.45;
+  text-align: justify;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* ─────────  Pastki boshqaruv (notch / home-indicator xavfsiz zonasi)  ───────── */
+.ob-controls {
+  position: relative;
+  flex-shrink: 0;
+  padding-left: clamp(1rem, calc(9.3 * var(--w)), 2.5rem);
+  padding-right: clamp(1rem, calc(9.3 * var(--w)), 2.5rem);
+  padding-top: clamp(0.5rem, calc(1.2 * var(--h)), 1rem);
+  padding-bottom: calc(
+    env(safe-area-inset-bottom) + clamp(0.875rem, calc(3.5 * var(--h)), 3.25rem)
+  );
+}
+
+.ob-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: clamp(0.875rem, calc(3.4 * var(--h)), 2rem);
+}
+
+.ob-dot {
+  height: 0.5rem;
+  width: 0.625rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.25);
+  transition: all 0.3s ease;
+}
+.ob-dot.is-active {
+  width: 2.875rem;
+  background: var(--ob-accent);
+}
+
+/* ─────────────────────────  Ripple tugma  ───────────────────────── */
+.ripple-button {
+  position: relative;
+  overflow: hidden;
+  outline: none;
+  border-radius: 1rem;
+  background: var(--ob-accent);
+  color: #fff;
+  padding: 0.75rem;
+}
+.ripple-button:active {
+  opacity: 0.9;
+}
+
+.ripple-button__label {
+  position: relative;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transform: scale(0);
+  pointer-events: none;
+  animation: ripple-anim 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+@keyframes ripple-anim {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.ob-cta {
+  display: block;
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  /* <button> brauzerning o'z shriftini oladi — meros qilib olishga majburlaymiz. */
+  font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 9999px;
+  background: var(--ob-accent);
+  color: #fff;
+  font-weight: 600;
+  padding-top: clamp(0.6875rem, calc(1.6 * var(--h)), 0.9375rem);
+  padding-bottom: clamp(0.6875rem, calc(1.6 * var(--h)), 0.9375rem);
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  font-size: clamp(0.9375rem, calc(4 * var(--w)), 1.0625rem);
+  /* Tailwind `text-sm` ning nisbati (1.25rem / 0.875rem) — font-size ustidan
+     yozilgan bo'lsa ham tugma balandligi shu nisbat bilan hisoblanadi. */
+  line-height: 1.4285714285714286;
+  transition: all 0.15s ease;
+}
+.ob-cta:active {
+  transform: scale(0.98);
+}
+.ob-cta:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+
+/* ─────────────────────────  CTA animatsiyasi  ─────────────────────────
+   Uch qatlam:
+     1) .ob-cta-wrap — kirish (pastdan ko'tarilish) + doimiy "nafas olish"
+        va accent yorug'lik pulsi. Transform o'ramda bo'lgani uchun
+        tugmaning `:active { scale(.98) }` javobi buzilmaydi.
+     2) .ob-cta::after — vaqti-vaqti bilan ustidan o'tuvchi yaltirash.
+     3) .ob-cta-arrow — strelkaning yengil oldinga surilishi.
+   Foydalanuvchi bosgan/ushlab turgan paytda pulsatsiya to'xtaydi. */
+.ob-cta-wrap {
+  border-radius: 9999px;
+  /* Kirish: 0.5s, so'ng nafas olish va yorug'lik pulsi cheksiz. */
+  animation: cta-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both,
+    cta-breathe 2.6s ease-in-out 0.75s infinite,
+    cta-glow 2.6s ease-in-out 0.75s infinite;
+  will-change: transform;
+}
+
+/* Bosilganda "e'tibor torting" animatsiyasi ortiqcha — to'xtatamiz. */
+.ob-cta-wrap:has(.ob-cta:active) {
+  animation-play-state: paused;
+}
+
+.ob-cta-arrow {
+  width: 1.05em;
+  height: 1.05em;
+  flex-shrink: 0;
+  animation: cta-arrow 2.6s ease-in-out 0.75s infinite;
+}
+
+/* Yaltirash — tugma ichida (.ripple-button'da overflow: hidden). */
+.ob-cta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-160%) skewX(-18deg);
+  animation: cta-shine 2.6s ease-in-out 1.15s infinite;
+}
+
+@keyframes cta-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cta-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.025);
+  }
+}
+
+@keyframes cta-glow {
+  0%,
+  100% {
+    box-shadow: 0 6px 18px rgba(18, 165, 240, 0.22),
+      0 0 0 0 rgba(18, 165, 240, 0.35);
+  }
+  45% {
+    box-shadow: 0 10px 26px rgba(18, 165, 240, 0.38),
+      0 0 0 10px rgba(18, 165, 240, 0);
+  }
+}
+
+@keyframes cta-arrow {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  45% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes cta-shine {
+  0% {
+    transform: translateX(-160%) skewX(-18deg);
+  }
+  /* Bir marta o'tadi, keyin sikl oxirigacha kutadi. */
+  35%,
+  100% {
+    transform: translateX(360%) skewX(-18deg);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   KATTA EKRANLAR — planshet (≥500px) va kompyuter (≥1024px)
+
+   Telefon maketi (<500px) shu chegaradan pastda umuman tegilmagan:
+   quyidagi qoidalarning bittasi ham 500px dan tor ekranda ishlamaydi.
+
+   Asosiy g'oya — HTML bitta bo'lib qolgani holda katta ekranda tuzilma
+   "yassilanadi": .ob-track / .ob-slides / .ob-slide / .ob-inner
+   `display: contents` bilan o'z qutisini yo'qotadi va rasm, sarlavha,
+   matn hamda CTA to'g'ridan-to'g'ri .onboarding gridining elementlariga
+   aylanadi. Shu tufayli kompyuterda ularni ikki ustunga (chapda matn,
+   o'ngda rasm) joylash mumkin bo'ladi — telefondagi "yuqorida slayd,
+   pastda tugma" tuzilishiga tegmasdan.
+   ═══════════════════════════════════════════════════════════════════ */
+@media (min-width: 500px) {
+  body {
+    /* Katta ekranda sahifa uzun bo'lib qolsa (past oyna) skroll kerak. */
+    overflow: auto;
+    /* Matnni nusxalash — telefonda keraksiz, kompyuterda odatiy. */
+    -webkit-user-select: auto;
+    user-select: auto;
+    background: #04070b;
+  }
+
+  .ob-frame {
+    /* `container-type: size` element o'lchamini tarkibidan ajratadi —
+       balandlik `auto` bo'lganda u 0 ga tushib qolardi. Katta ekranda
+       container birliklari kerak emas, --w/--h to'g'ridan-to'g'ri
+       viewport birliklariga bog'lanadi. */
+    container-type: normal;
+    --w: 1vw;
+    --h: 1vh;
+
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+    background: transparent;
+  }
+
+  /* Oraliq o'ramlar yo'qoladi — ichkaridagilar grid elementi bo'ladi. */
+  .ob-track,
+  .ob-slides,
+  .ob-slide,
+  .ob-inner {
+    display: contents;
+  }
+
+  .onboarding {
+    position: relative;
+    inset: auto;
+    display: grid;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+    -webkit-user-select: auto;
+    user-select: auto;
+  }
+
+  /* Yassilangandan keyin sarlavha/matn oddiy (pozitsiyalanmagan) grid
+     elementiga aylanadi va bo'yash tartibi bo'yicha absolyut fon ulardan
+     KEYIN chiziladi — ya'ni ustini yopib qo'yadi. Telefonda bunday emas,
+     u yerda ular .ob-track (position: relative) ichida turadi. */
+  .onboarding-bg {
+    z-index: 0;
+  }
+
+  .ob-hero-bag,
+  .ob-brand,
+  .ob-lead,
+  .ob-controls {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Fon — endi butun ekranni qoplaydi, shuning uchun yorug'lik dog'i
+     kengroq va yumshoqroq (telefondagi tor ellips bu yerda halqa bo'lib
+     ko'rinib qolardi). */
+  .onboarding-bg {
+    background: radial-gradient(
+        58% 44% at 50% -8%,
+        rgba(96, 200, 255, 0.42) 0%,
+        transparent 72%
+      ),
+      radial-gradient(
+        115% 96% at 50% -10%,
+        #0a6ea8 0%,
+        #05446e 28%,
+        #011a2c 60%,
+        #000 93%
+      ),
+      #000;
+  }
+
+  .ob-hero-bag {
+    max-height: none;
+    /* Rasm alfa kanalli — soya konturni aniq ajratadi, ko'k halqa esa
+       fon yorug'ligi bilan bir tizimda ko'rinadi. */
+    filter: drop-shadow(0 1.75rem 3rem rgba(0, 0, 0, 0.55))
+      drop-shadow(0 0 4.5rem rgba(18, 165, 240, 0.2));
+  }
+
+  .ob-brand {
+    margin-top: 0;
+    letter-spacing: -0.03em;
+  }
+
+  .ob-lead {
+    /* Justify keng ustunda so'zlar orasida "daryolar" hosil qiladi. */
+    text-align: left;
+    color: rgba(255, 255, 255, 0.55);
+    line-height: 1.6;
+  }
+
+  .ob-controls {
+    padding: 0;
+  }
+
+  /* Tugma butun kenglikni egallamaydi — bu yerda u pill shaklidagi CTA. */
+  .ob-cta-wrap {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .ob-cta {
+    width: auto;
+    min-width: 17rem;
+    padding: 1.0625rem 2.75rem;
+    font-size: 1.0625rem;
+  }
+
+  .ob-cta:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+}
+
+/* Sichqoncha bor qurilmalarda — hover javobi. */
+@media (min-width: 500px) and (hover: hover) {
+  .ob-cta:hover {
+    background: #35b6f7;
+  }
+}
+
+/* ─────────────  Planshet: bitta markazlashgan ustun  ───────────── */
+@media (min-width: 500px) and (max-width: 1023.98px) {
+  .onboarding {
+    grid-template-columns: min(38rem, 100%);
+    justify-content: center;
+    align-content: center;
+    padding: clamp(2rem, 6vh, 4rem) clamp(1.5rem, 5vw, 3rem);
+    text-align: center;
+  }
+
+  .ob-hero-bag {
+    width: min(100%, 28rem);
+    max-height: 42vh;
+    margin: 0 auto clamp(1.5rem, 4vh, 2.75rem);
+  }
+
+  .ob-brand {
+    font-size: clamp(2.75rem, 7vw, 3.75rem);
+  }
+
+  .ob-lead {
+    margin-top: 1rem;
+    margin-inline: auto;
+    max-width: 34rem;
+    text-align: center;
+    font-size: clamp(1rem, 2.2vw, 1.125rem);
+  }
+
+  .ob-controls {
+    margin-top: clamp(2rem, 5vh, 3rem);
+  }
+
+  .ob-cta-wrap {
+    margin-inline: auto;
+  }
+}
+
+/* ─────────────  Kompyuter: ikki ustun (matn | rasm)  ─────────────
+   Qatorlar: 1fr | sarlavha | matn | CTA | 1fr.
+   Chekkadagi 1fr lar matn ustunini vertikal markazlaydi, rasm esa
+   1/-1 bo'ylab cho'ziladi. Rasm moslashuvchan (fr) qatorni qamragani
+   uchun grid algoritmi uni oraliq qatorlarni kattalashtirishda
+   hisobga olmaydi — ya'ni baland rasm sarlavha bilan matnni bir-biridan
+   uzoqlashtirib yubormaydi.
+
+   Ikkinchi shart — past, lekin keng oyna (planshet/telefonning yotiq
+   holati, kichraytirilgan brauzer oynasi). U yerda bitta ustun ekranga
+   sig'maydi va CTA "buklama ostida" qolib ketardi; ikki ustun esa
+   bemalol sig'adi. Shuning uchun bu blok yuqoridagi bir ustunli
+   qoidalarni ataylab to'liq qaytaradi (margin/text-align va h.k.). */
+@media (min-width: 1024px), (min-width: 760px) and (max-height: 620px) {
+  .onboarding {
+    grid-template-columns: minmax(18rem, 33rem) minmax(18rem, 38rem);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    align-content: normal;
+    text-align: left;
+    justify-content: center;
+    column-gap: clamp(2.5rem, 5vw, 5.5rem);
+    padding: clamp(2rem, 6vh, 4rem) clamp(2rem, 5vw, 5rem);
+  }
+
+  .ob-hero-bag {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+    width: 100%;
+    margin: 0;
+    max-height: min(80vh, 40rem);
+  }
+
+  .ob-brand {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+    font-size: clamp(2.5rem, 5.4vw, 4.75rem);
+  }
+
+  .ob-lead {
+    grid-column: 1;
+    grid-row: 3;
+    margin-top: 1.25rem;
+    margin-inline: 0;
+    max-width: 30rem;
+    text-align: left;
+    font-size: clamp(1rem, 1.15vw, 1.1875rem);
+  }
+
+  .ob-controls {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: start;
+    margin-top: clamp(1.5rem, 4.5vh, 3rem);
+  }
+
+  .ob-cta-wrap {
+    margin-inline: 0;
+  }
+}
+
+/* ─────  Past oyna + tor kenglik (yotiq holatdagi kichik qurilma)  ─────
+   Ikki ustun sig'maydigan darajada tor, lekin balandligi ham yetmaydi —
+   bitta ustun qoladi, faqat hamma o'lchamlar zichlashtiriladi, toki CTA
+   ekrandan chiqib ketmasin. */
+@media (min-width: 500px) and (max-width: 759.98px) and (max-height: 620px) {
+  .onboarding {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .ob-hero-bag {
+    width: min(100%, 11rem);
+    max-height: 30vh;
+    margin-bottom: 0.875rem;
+  }
+
+  .ob-brand {
+    font-size: 2.125rem;
+  }
+
+  .ob-lead {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .ob-controls {
+    margin-top: 1.125rem;
+  }
+
+  .ob-cta {
+    padding-block: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-slides,
+  .ob-dot,
+  .ob-cta {
+    transition: none;
+  }
+  .ripple {
+    animation: none;
+    display: none;
+  }
+  .ob-cta-wrap,
+  .ob-cta-arrow,
+  .ob-cta::after {
+    animation: none;
+  }
+  .ob-cta-wrap {
+    box-shadow: 0 6px 18px rgba(18, 165, 240, 0.22);
+  }
+  .ob-cta::after {
+    display: none;
+  }
+}

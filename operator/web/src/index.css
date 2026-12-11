@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * Dizayn tokenlari.
+ *
+ * Ustun ranglari bu yerda EMAS — ular `config/board.js` dan kelib, har
+ * ustunga `--col` o'zgaruvchisi sifatida qo'yiladi. Bu yerdagilar —
+ * butun panelga tegishli sirt ranglari.
+ */
+:root {
+  --bg: oklch(0.97 0.004 260);          /* sahifa foni */
+  --surface: oklch(1 0 0);              /* karta va ustun foni */
+  --surface-2: oklch(0.985 0.003 260);  /* ustun tanasi — kartadan bir pog'ona past */
+  --border: oklch(0.90 0.006 260);
+  --text: oklch(0.25 0.015 260);
+  --text-dim: oklch(0.55 0.015 260);
+}
+
+/**
+ * Qorong'i tema — tizim sozlamasiga ergashadi.
+ *
+ * Qorong'ida fon SOF QORA emas, biroz ko'kimtir: sof qora fonda oq matn
+ * "halo" beradi va uzoq ishlaganda ko'zni charchatadi.
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: oklch(0.18 0.012 260);
+    --surface: oklch(0.23 0.014 260);
+    --surface-2: oklch(0.21 0.013 260);
+    --border: oklch(0.32 0.016 260);
+    --text: oklch(0.94 0.005 260);
+    --text-dim: oklch(0.70 0.012 260);
+  }
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Sudrab ko'chirishda matn tasodifan belgilanib qolmasin. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/**
+ * Aylantirish polosalari yashirin.
+ *
+ * Taxtada yettita aylanadigan joy bor (gorizontal taxta + oltita ustun).
+ * Ularning har birida polosa chiqsa, ekran chiziqlar bilan to'lib
+ * ketardi. Aylantirishning o'zi ishlaydi — faqat polosa ko'rinmaydi.
+ */
+.no-scrollbar {
+  scrollbar-width: none;              /* Firefox */
+  -ms-overflow-style: none;           /* eski Edge */
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;                      /* Chrome, Safari */
+}
+
+/**
+ * Sudralayotgan karta.
+ *
+ * Yarim shaffof va sal kichrayadi — operator qaysi kartani ushlab
+ * turganini adashtirmasin.
+ */
+.dragging {
+  opacity: 0.4;
+  transform: scale(0.98);
+}
+
+/* Modal ochilishi — keskin emas, lekin sezilarli. */
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.sheet-up {
+  animation: sheet-up 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fade-in {
+  animation: fade-in 0.15s ease-out;
+}
+
+/**
+ * Harakatni kamaytirish so'ralgan bo'lsa animatsiya o'chadi.
+ * Vestibulyar sezgirligi bor odam uchun pastdan chiqadigan oyna
+ * noqulaylik tug'diradi.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .sheet-up, .fade-in { animation: none; }
+}

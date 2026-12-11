@@ -1,0 +1,1166 @@
+================================================================================
+  connect-store — MongoDB BAZASINING TO'LIQ TAVSIFI
+================================================================================
+
+  Baza nomi   : connect-store
+  Server      : 204.168.251.7:27090  (authSource=admin, foydalanuvchi: admin)
+  Drayver     : mongodb ^7.6.0 (Node.js)
+  Ulanish     : src/mongo.js -> getDb()
+  Sozlama     : ecosystem.config.cjs -> MONGO_URI / MONGO_DB
+  Kolleksiya  : 21 ta
+  Jami hujjat : ~12 400 ta
+  Hujjat sanasi: 2026-06-10 … 2026-09-16
+
+  MUHIM: bu baza — JONLI do'konning (ConnectMobile) bazasi. Bizning ilova
+  unga FAQAT O'QISH uchun ulanadi. Yozuv drayver darajasida qulflangan
+  (pastda "YOZUV QULFI" bo'limiga qarang).
+
+  Bu hujjat jonli bazani o'rganib chiqib yozilgan: har bir kolleksiya
+  sanab chiqilgan, maydonlar namunadan (400 tagacha hujjat) aniqlangan,
+  sanab bo'ladigan qiymatlar esa TO'LIQ kolleksiya bo'yicha hisoblangan.
+  Hisobot sanasi: 2026-09-16.
+
+  IZOH — "MongoDB'da table/column yo'q". SQL bazadagi `table` bu yerda
+  `collection` (kolleksiya), `column` esa `field` (maydon) deyiladi. Farqi:
+  MongoDB'da sxema QAT'IY EMAS — bitta kolleksiyadagi hujjatlarda har xil
+  maydon bo'lishi mumkin, maydon ichida massiv yoki boshqa hujjat yotishi
+  mumkin. Shuning uchun har bir maydon uchun "necha foiz hujjatda bor"
+  (uchrash darajasi) ko'rsatilgan.
+
+
+================================================================================
+  1. KOLLEKSIYALAR RO'YXATI (hajmi bo'yicha)
+================================================================================
+
+  KOLLEKSIYA          HUJJAT   MA'LUMOT  INDEKS   O'RTACHA   VAZIFASI
+  ------------------  -------  --------  -------  ---------  ------------------
+  product_views         4 780    794 KB   408 KB     170 B   mahsulot ko'rishlari
+  audit_logs            2 140   3 067 KB   376 KB   1 467 B   admin harakatlari jurnali
+  sms_logs              1 093    399 KB   264 KB     373 B   SMS (OTP) jurnali
+  users                   997    396 KB   240 KB     406 B   foydalanuvchilar
+  products                853   2 335 KB   844 KB   2 802 B   MAHSULOTLAR (asosiy)
+  carts                   714    116 KB   112 KB     166 B   savatlar
+  supportmessages         494     94 KB   160 KB     195 B   qo'llab-quvvatlash chati
+  notifications           467    273 KB   152 KB     598 B   bildirishnomalar
+  orders                  301    358 KB   636 KB   1 218 B   BUYURTMALAR (asosiy)
+  favourites              143     21 KB    72 KB     146 B   sevimlilar
+  comments                102     30 KB    36 KB     301 B   sharhlar
+  categories               59     13 KB   108 KB     226 B   kategoriyalar
+  payments                 58     15 KB   252 KB     265 B   to'lovlar (Click)
+  brands                   47      4 KB    36 KB      96 B   brendlar
+  featuredproducts         18      2 KB   108 KB      97 B   tanlangan mahsulotlar
+  promocodes               16      6 KB   108 KB     402 B   promokodlar
+  locations                12      2 KB   144 KB     141 B   do'kon nuqtalari
+  app_settings             11      1 KB    72 KB     129 B   ilova sozlamalari
+  sliders                   4      2 KB    36 KB     445 B   bosh sahifa slayderi
+  banners                   3      1 KB    72 KB     290 B   bannerlar
+  feedbacks                 0      0 KB   144 KB       0 B   BO'SH (fikr-mulohaza)
+
+  Bizning ilova O'QIYDIGANLARI (src/ ichida uchraydi):
+    products (16 joyda), comments (6), users (4), orders (3),
+    categories (3), brands (3), product_views, locations, favourites, carts
+  Ishlatilmaydiganlari: audit_logs, sms_logs, supportmessages, notifications,
+    payments, promocodes, app_settings, sliders, banners, featuredproducts,
+    feedbacks
+
+
+================================================================================
+  2. MAYDON TAVSIFIDA ISHLATILGAN BELGILAR
+================================================================================
+
+  TIP nomi (BSON):
+    ObjectId   — 12 baytli MongoDB identifikatori (SQL'dagi PRIMARY KEY)
+    string     — matn
+    int        — butun son
+    double     — kasrli son
+    boolean    — true / false
+    date       — sana-vaqt (UTC)
+    array      — massiv
+    object     — ichma-ich hujjat (sub-document)
+    null       — qiymat yo'q
+
+  "BOR"   — maydon hujjatlarning necha foizida uchraydi.
+            100% = har doim bor; 45% = faqat yarmida bor.
+  [ENUM]  — maydon faqat shu qiymatlarni oladi (TO'LIQ baza bo'yicha
+            sanalgan, qavs ichida — nechta hujjatda).
+  ->      — boshqa kolleksiyaga havola (SQL'dagi FOREIGN KEY o'rnida,
+            lekin MongoDB buni MAJBURLAMAYDI — pastda "butunlik" bo'limi).
+
+  Massiv elementlari `maydon[]` ko'rinishida yozilgan.
+  Ichma-ich hujjat maydonlari `ota.bola` ko'rinishida yozilgan.
+
+
+================================================================================
+  3. products  —  MAHSULOTLAR (853 ta)  ⭐ ASOSIY KOLLEKSIYA
+================================================================================
+
+  MAYDON                 TIP          BOR    TAVSIF
+  ---------------------  -----------  -----  ---------------------------------
+  _id                    ObjectId     100%   birlamchi kalit
+  title                  string       100%   mahsulot nomi
+                                             misol: "Anker Zolo Charger 20W –
+                                             Tezkor va xavfsiz quvvatlash"
+
+  description            string       100%   ⚠️ AFZALLIKLAR RO'YXATI
+                                             (uzun tavsif EMAS!). Har qatori
+                                             bitta afzallik, odatda emoji bilan
+                                             boshlanadi, qatorlar \n bilan
+                                             ajratiladi. O'rtacha 295 belgi.
+                                             Holat: 641 ta mahsulotda ro'yxat,
+                                             211 tasida ro'yxat o'rniga bitta
+                                             paragraf turibdi, 1 tasi bo'sh.
+                                             misol: "✅ Original Apple audio
+                                             chiplari tiniq ovoz ta'minlaydi
+                                             \n🌐 iPhone 15 bilan mos ..."
+
+  about                  string       100%   UZUN, ERKIN TAVSIF (paragraflar).
+                                             O'rtacha 1457 belgi. Mahsulot
+                                             sahifasidagi to'liq matn.
+                                             ⚠️ BIZNING ILOVA TEGMAYDI.
+
+  discount               int/double   100%   chegirma foizi
+                                             [ENUM] 0, 5, 9.56, 14, 15.76
+  category               ObjectId     100%   -> categories._id (har doim bor)
+  brand                  ObjectId      79%   -> brands._id
+                                             178 ta mahsulotda null (brendsiz)
+  location               ObjectId     100%   -> locations._id (qaysi do'konda)
+  images                 array        100%   asosiy rasm URL'lari
+                                             uzunlik 0-12, o'rtacha 1.9
+  images[]               string              https://gateway.connectmobile.uz/
+                                             uploads/products/...webp
+  colorImages            array        ~100%  rang bo'yicha rasmlar
+                                             uzunlik 0-14, o'rtacha 0.4
+  colorImages[].colorLabel  string           rang nomi ("Qora", "Ivory",
+                                             "Rhino grey")
+  colorImages[].images      array            shu rangdagi rasm URL'lari
+  colorImages[].images[]    string           rasm URL
+
+  status                 boolean      100%   sotuvda / yashirin
+                                             [ENUM] true=791, false=61, null=1
+  isOriginal             boolean       51%   original mahsulotmi
+                                             [ENUM] true=435, false=1, null=417
+  workflowStage          string       100%   kartochka tayyorgarlik bosqichi
+                                             [ENUM] info=637, approval=133,
+                                             base=52, design=19, ready=12
+  rating_average         int/double   100%   o'rtacha baho, 0…5
+                                             ⚠️ comments'dan HISOBLANMAYDI —
+                                             shu yerda alohida yotadi
+  rating_count           int          100%   sharhlar soni (alohida saqlanadi;
+                                             hozir comments bilan to'liq mos:
+                                             98 = 98, 25 ta mahsulotda)
+
+  variants               array        100%   VARIANTLAR — narx va qoldiq shu
+                                             yerda! uzunlik 1-24, o'rtacha 1.5
+                                             ⚠️ variantlarda _id YO'Q (0/853)
+  variants[].colorLabel  string|null         rang ("Type-C", "Lightning", "Oq")
+  variants[].modelLabel  string|null         model ("Pro 13-inch, M4 va M5",
+                                             "256 GB")
+  variants[].price       int                 SOTUV NARXI (so'm), misol 209000
+  variants[].stock       int                 QOLDIQ (dona), misol 10
+  variants[].costPrice   int|double|null     tannarx (ba'zan $ da: 11.7)
+
+  searchKeywords         array        100%   qidiruv kalit so'zlari
+                                             uzunlik 3-39, o'rtacha 9.6
+                                             faqat 1 ta mahsulotda bo'sh
+  searchKeywords[]       string              "anker", "zolo", "20w", "tezkor"
+  generatedBy            string        47%   AI kalit so'z yozganini bildiradi
+                                             [ENUM] "GPT-5.2"=397, null=456
+
+  spic                   null        ~100%   ✗ ISHLATILMAYDI (853/853 null)
+  packageCode            null        ~100%   ✗ ISHLATILMAYDI (853/853 null)
+  vatPercent             int         ~100%   QQS foizi [ENUM] 0=850, null=3
+
+  createdAt              date         100%   yaratilgan sana
+  updatedAt              date         100%   oxirgi o'zgarish sanasi
+
+  INDEKSLAR (10 ta):
+    _id_                                        {_id: 1}
+    location_1                                  {location: 1}
+    searchKeywords_1                            {searchKeywords: 1}
+    workflowStage_1                             {workflowStage: 1}
+    workflowStage_1_createdAt_-1                {workflowStage: 1, createdAt: -1}
+    status_1_createdAt_-1                       {status: 1, createdAt: -1}
+    category_1_status_1_createdAt_-1            {category, status, createdAt}
+    brand_1_status_1_createdAt_-1               {brand, status, createdAt}
+    location_1_status_1_createdAt_-1            {location, status, createdAt}
+    variants.price_1_status_1_createdAt_-1      {variants.price, status, createdAt}
+
+  NAMUNA HUJJAT:
+    {
+      "_id": ObjectId("6a9edc30fe2a7442852a5a2c"),
+      "title": "Anker Zolo Charger 20W – Tezkor va xavfsiz quvvatlash",
+      "description": "Anker Zolo 20W — smartfon va boshqa mos qurilmalarni…",
+      "about": "⚡ Asosiy xususiyatlari:\r\n🔌 Quvvati: 20W\r\n⚡ PD 3.0…",
+      "discount": 0,
+      "category": ObjectId("6a494ab7c569f3bd6c5f1cd6"),
+      "brand": ObjectId("6a2a3437cdc7efe73a03a9c2"),
+      "images": ["https://gateway.connectmobile.uz/uploads/products/…webp"],
+      "colorImages": [{ "colorLabel": "Qora", "images": ["…webp"] }],
+      "status": true,
+      "isOriginal": true,
+      "rating_average": 0,
+      "rating_count": 0,
+      "location": ObjectId("6a4cd39af84fa1af07bfbd1b"),
+      "variants": [{ "colorLabel": "Qora", "modelLabel": null,
+                     "price": 209000, "stock": 10, "costPrice": 11.7 }],
+      "spic": null, "packageCode": null, "vatPercent": 0,
+      "searchKeywords": ["anker","zolo","charger","20w","tezkor",…],
+      "workflowStage": "info",
+      "createdAt": ISODate("2026-09-07T15:45:52.341Z"),
+      "updatedAt": ISODate("2026-09-07T15:46:07.290Z")
+    }
+
+
+================================================================================
+  4. orders  —  BUYURTMALAR (301 ta)  ⭐ ASOSIY KOLLEKSIYA
+================================================================================
+
+  MAYDON                     TIP          BOR    TAVSIF
+  -------------------------  -----------  -----  -----------------------------
+  _id                        ObjectId     100%   birlamchi kalit
+  orderNumber                string       100%   UNIQUE, "ORD-VZ4GN4NS"
+  userId                     ObjectId     100%   -> users._id (29 tasi o'chgan
+                                                 foydalanuvchiga ishora qiladi)
+
+  --- Mahsulot qatorlari ---
+  products                   array        100%   uzunlik 1-6, o'rtacha 1.2
+  products[].productId       ObjectId            -> products._id
+  products[].count           int                 dona [ENUM] 1,2,9,11,24,26
+  products[].colorLabel      string|null         tanlangan rang
+  products[].modelLabel      string|null         tanlangan model
+
+  --- Summalar (so'm) ---
+  totalAmount                int/double   100%   mahsulotlar summasi
+  deliveryFee                int          100%   yetkazish
+                                                 [ENUM] 0, 15000, 29000,
+                                                 35000, 48000
+  discountAmount             int          100%   promokod chegirmasi
+                                                 [ENUM] 0, 20000, 25000, 30000,
+                                                 40000, 60000, 156000, 170000,
+                                                 195000
+  finalAmount                int/double   100%   YAKUNIY TO'LOV
+
+  --- Holat ---
+  status                     string       100%   [ENUM] canceled=132,
+                                                 in_transit=91, delivered=76,
+                                                 collecting=2
+  confirmationStatus         string       100%   [ENUM] confirmed=211,
+                                                 pending=90
+  confirmedAt                date|null    100%   tasdiqlangan vaqt (211 ta)
+  confirmedBy                ObjectId|null       -> users._id (admin/kuryer)
+  cancelReason               string        44%   "Mijoz voz kechdi",
+                                                 "Manzil noto'g'ri"
+
+  --- To'lov ---
+  paymentMethod              string       100%   [ENUM] cod=266 (naqd),
+                                                 click=35
+  paymentStatus              string       100%   [ENUM] unpaid=282, paid=19
+
+  --- Yetkazib berish ---
+  deliveryType               string       100%   [ENUM] uzpost=139, bts=108,
+                                                 tezkor=54
+  pickupType                 string|null  100%   [ENUM] pickup=208, home=39,
+                                                 null=54
+  courierId                  ObjectId|null 100%  -> users._id (role=courier)
+                                                 197 ta buyurtmada bor
+  collectedLocations         array        100%   -> locations._id massivi
+                                                 (kuryer qaysi do'konlardan
+                                                 yig'ib oldi), uzunlik 0-3
+  handedOffAt                date|null    100%   punktga topshirilgan vaqt
+  estimatedDeliveryAt        date|null    100%   taxminiy yetkazish (33 ta)
+  scheduledFor               date|null    100%   rejalashtirilgan vaqt (21 ta)
+  createdNotifiedAt          date|null    100%   bildirishnoma yuborilgan vaqt
+
+  --- Manzil (mijoz) ---
+  location                   object       100%   ichma-ich hujjat
+  location._id               ObjectId            sub-hujjat identifikatori
+  location.address           string              to'liq manzil matni
+  location.lat               double              kenglik, 41.311081
+  location.long              double              uzunlik, 69.240562
+  location.jurisdictionId    int           46%   hudud kodi (UzPost/BTS)
+
+  --- Pochta bo'limi (uzpost/bts) ---
+  pickupOffice               object|null  100%   208 ta buyurtmada
+  pickupOffice.name          string              "Toshkent - 96 pochta bo'limi"
+  pickupOffice.address       string              bo'lim manzili
+  pickupOffice.lat/.long     double              koordinata
+  pickupOffice.postcode      string|null         "100174"
+  pickupOffice.jurisdictionId int|null           hudud kodi
+  pickupOffice.cityCode      string|null         "0109"
+  pickupOffice.branchCode    string|null         "0132"
+  pickupOffice.officeId      null                ✗ ishlatilmaydi
+
+  --- Olib ketish nuqtasi ---
+  pickupPoint                object|null  100%   98 ta buyurtmada
+  pickupPoint.name           string              "CHILONZOR METRO"
+  pickupPoint.address        string              manzil
+  pickupPoint.lat/.long      double|null         koordinata
+  pickupLocationId           null         100%   ✗ ISHLATILMAYDI (0/301)
+
+  --- Tashqi tashish tizimi (UzPost / BTS API) ---
+  externalOrderId            string|null  100%   tashqi buyurtma raqami (53 ta)
+  externalShipmentId         string|null  100%   tashqi jo'natma raqami (101 ta)
+  shipmentBarcode            string|null  100%   "019816827908", "LA215722963UZ"
+  shipmentTrackingUrl        string|null  100%   bts.uz kuzatuv havolasi (31 ta)
+  shipmentStatusCode         int|null     100%   [ENUM] 100, 300, 800, 1200, 1400
+  shipmentStatusName         string|null  100%   ⚠️ ARALASH TIL/FORMAT:
+                                                 issued_to_recipient=22,
+                                                 unassigned=19, Yuboruvchida=18,
+                                                 Yetkazildi=17, cancelled=7,
+                                                 Joʻnatish ofisi=7,
+                                                 returned_to_origin=3,
+                                                 Muddati tugadi=2,
+                                                 ready_for_delivery=1,
+                                                 Yetkazish ofisi=1,
+                                                 first_delivery_attempt=1
+  shipmentCost               int|null      54%   tashish narxi
+  shipmentCostSource         string|null   54%   [ENUM] "api"
+
+  --- Qabul qiluvchi / promokod ---
+  recipientName              string|null  100%   71 ta buyurtmada
+  recipientPhone             string|null  100%   "+998 95 975 20 08"
+  promoCode                  string|null  100%   MEMO, WHITE, CONNECT, TIMUR…
+  promoCodeId                ObjectId|null       -> promocodes._id (72 ta)
+
+  createdAt / updatedAt      date         100%
+
+  INDEKSLAR (17 ta):
+    _id_, orderNumber_1 (UNIQUE), status_1, deliveryType_1, courierId_1,
+    externalShipmentId_1, paymentMethod_1, createdAt_-1,
+    userId_1_createdAt_-1, status_1_createdAt_-1,
+    deliveryType_1_status_1_createdAt_-1, courierId_1_createdAt_-1,
+    courierId_1_updatedAt_-1, products.productId_1,
+    status_1_courierId_1_deliveryType_1_createdAt_1,
+    deliveryType_1_externalShipmentId_1_status_1,
+    confirmationStatus_1_status_1_createdAt_1
+
+
+================================================================================
+  5. users  —  FOYDALANUVCHILAR (997 ta)
+================================================================================
+
+  MAYDON                      TIP          BOR    TAVSIF
+  --------------------------  -----------  -----  ----------------------------
+  _id                         ObjectId     100%   birlamchi kalit
+  firstName                   string       100%   ism
+  lastName                    string       100%   familiya
+  phoneNumber                 string       100%   UNIQUE INDEKS
+                                                  "+998932902201" formatida
+  role                        string       100%   [ENUM] user=992,
+                                                  super_admin=2, courier=2,
+                                                  admin=1
+  isVerified                  boolean      100%   [ENUM] true=996, false=1
+  age                         int|null    ~100%   yosh (997 dan 299 tasida to'ldirilgan)
+  gender                      string|null  100%   [ENUM] null=901, male=92,
+                                                  female=4
+  photo                       string        3.5%  profil rasmi URL (14 ta)
+  telegramId                  int           22%   UNIQUE sparse indeks
+
+  --- Xavfsizlik ---
+  password                    string       0.5%   bcrypt hash, faqat 2 ta
+                                                  hisobda (admin/super_admin)
+  refreshToken                string      ~100%   bcrypt hash (377 ta faol)
+
+  --- Qurilmalar (push bildirishnoma) ---
+  devices                     array        100%   uzunlik 0-2, o'rtacha 0.4
+  devices[].token             string              FCM push token
+  devices[].platform          string              [ENUM] android, web
+  devices[].lastUsedAt        date                oxirgi ishlatilgan vaqt
+
+  --- Joylashuv ---
+  lastKnownLocation           object|null  100%   deyarli hamma joyda null
+  lastKnownLocation.lat       double              kenglik
+  lastKnownLocation.long      double              uzunlik
+  lastKnownLocation.updatedAt date                yangilangan vaqt
+
+  --- O'chirish (soft delete) ---
+  deactivatedAt               null          62%   deaktivatsiya vaqti
+  deletedAt                   date|null   ~100%   o'chirilgan vaqt (3 ta)
+  purgeAt                     date|null   ~100%   butunlay o'chiriladigan sana
+                                                  (deletedAt + 30 kun),
+                                                  sparse indeks bor
+
+  createdAt / updatedAt       date         100%
+
+  INDEKSLAR (5 ta):
+    _id_, phoneNumber_1 (UNIQUE), telegramId_1 (UNIQUE, sparse),
+    role_1, purgeAt_1 (sparse)
+
+
+================================================================================
+  6. comments  —  SHARHLAR (102 ta)
+================================================================================
+
+  ⚠️ DIQQAT: bu kolleksiyada havolalar ObjectId EMAS, STRING sifatida
+  saqlanadi. Ya'ni `{ product_id: ObjectId(...) }` bilan qidirsangiz HECH
+  NARSA topilmaydi — `String(id)` bilan qidirish kerak.
+
+  MAYDON        TIP             BOR    TAVSIF
+  ------------  --------------  -----  -----------------------------------
+  _id           ObjectId        100%   birlamchi kalit
+  product_id    string ⚠️       100%   -> products._id (STRING!)
+                                       26 ta mahsulotga tegishli
+  user_id       string ⚠️       100%   -> users._id (STRING!)
+  content       string          100%   sharh matni
+  rating        int             100%   [ENUM] 5=90, 4=6, 3=3, 2=2, 1=1
+  is_verified   string          100%   [ENUM] checked=98, wait=4
+                                       ("wait" = admin tasdiqlashini kutmoqda)
+  photo         string|null     100%   sharh rasmi (17 ta)
+  reply         string|null     100%   sotuvchi javobi (4 ta)
+  repliedBy     ObjectId|null   100%   -> users._id (javob bergan admin)
+  repliedAt     date|null       100%   javob vaqti
+  __v           int             100%   mongoose versiya kaliti (har doim 0)
+  createdAt     date            100%
+  updatedAt     date            100%
+
+  INDEKSLAR: faqat _id_  (product_id/user_id bo'yicha indeks YO'Q!)
+
+  ⚠️ REYTING HISOBLAGICHI: products.rating_count va rating_average bu
+  kolleksiyadan AVTOMATIK hisoblanmaydi — ular products hujjatida alohida
+  yotadi. Do'kon ilovasi sharhlar sonini AYNAN products.rating_count dan
+  oladi. Hozirgi holat mos: 98 ta checked sharh = 98 ta hisoblangan,
+  25 ta mahsulotda 0 ta nomuvofiqlik.
+
+
+================================================================================
+  7. categories  —  KATEGORIYALAR (59 ta)
+================================================================================
+
+  MAYDON      TIP             BOR    TAVSIF
+  ----------  --------------  -----  -------------------------------------
+  _id         ObjectId        100%   birlamchi kalit
+  name        string          100%   "Powerbank", "Xotira kartasi"
+                                     ⚠️ 2026-09-16 dan boshlab GLOBAL unique
+                                     EMAS — uniqueness endi (parent, name)
+                                     juftligi bo'yicha
+  parent      ObjectId|null   100%   ⭐ IERARXIYA: ota kategoriya
+                                     -> categories._id, null = ildiz
+                                     (asosiy) kategoriya.
+                                     Hozir 59/59 hujjatda null.
+  photo       string          100%   kategoriya rasmi URL
+  sortOrder   int             100%   ko'rsatish tartibi (1-59), indeksli
+  isActive    boolean         100%   [ENUM] true=59 (hammasi faol)
+  createdAt   date            100%
+  updatedAt   date            100%
+
+  INDEKSLAR:
+    _id_                  {_id: 1}
+    sortOrder_1           {sortOrder: 1}
+    parent_1_name_1       {parent: 1, name: 1}       UNIQUE
+    parent_1_sortOrder_1  {parent: 1, sortOrder: 1}
+
+  IERARXIYA QOIDALARI:
+    · parent = null  -> ildiz (asosiy) kategoriya
+    · parent = ObjectId -> shu kategoriyaning ichki kategoriyasi
+    · Bir xil nom TURLI otalar ostida takrorlanishi MUMKIN
+      (masalan "Kabellar" ham "Telefon", ham "Noutbuk" ichida).
+      Bir xil nom BITTA ota ostida takrorlana OLMAYDI —
+      parent_1_name_1 unique indeksi buni bloklaydi.
+    · parent_1_name_1 sparse EMAS: maydon yo'q bo'lsa MongoDB uni null
+      deb indekslaydi, ya'ni "parent yo'q" va "parent: null" bir xil
+      hisoblanadi.
+
+  O'ZGARISH TARIXI:
+    2026-09-16 — ierarxiya migratsiyasi: `parent` maydoni qo'shildi
+    (59 hujjatga null), global `name_1` unique indeksi o'chirildi,
+    `parent_1_name_1` (unique) va `parent_1_sortOrder_1` indekslari
+    joriy qilindi. Zaxira: backup-categories/ (mongodump, 59 hujjat).
+    ⚠️ products.category hali ham FAQAT bitta kategoriyaga ishora qiladi
+    — ierarxiya products ga ta'sir qilmadi.
+
+
+================================================================================
+  8. brands  —  BRENDLAR (47 ta)
+================================================================================
+
+  MAYDON        TIP        BOR    TAVSIF
+  ------------  ---------  -----  --------------------------------------
+  _id           ObjectId   100%   birlamchi kalit
+  title         string     100%   brend nomi: Apple, Anker, Wiwu, Hoco
+                                  (⚠️ `name` emas, `title`!)
+  description   string     6.4%   tavsif (faqat 3 tasida bor)
+  status        boolean    100%   [ENUM] true=47 (hammasi faol)
+  createdAt     date       100%
+  updatedAt     date       100%
+
+  INDEKSLAR: faqat _id_
+
+
+================================================================================
+  9. locations  —  DO'KON NUQTALARI (12 ta)
+================================================================================
+
+  MAYDON      TIP            BOR    TAVSIF
+  ----------  -------------  -----  ------------------------------------
+  _id         ObjectId       100%   birlamchi kalit
+  name        string         100%   "Connect Mobile", "Bravo Mobile",
+                                    "Malika A12", "Mega Star", "SP Phone"
+  address     string         100%   "Toshkent, Yunusubod", "O'rikzor"
+  carrier     string|null    100%   [ENUM] uzpost=1, null=11
+  lat         double|null    100%   kenglik (faqat 3 tasida)
+  long        double|null    100%   uzunlik (faqat 3 tasida)
+  isActive    boolean        100%   [ENUM] true=12
+  createdAt   date           100%
+  updatedAt   date           100%
+
+  INDEKSLAR: _id_, carrier_1, name_1, isActive_1
+
+
+================================================================================
+  10. carts  —  SAVATLAR (714 ta)
+================================================================================
+
+  Har foydalanuvchiga BITTA savat hujjati (userId UNIQUE).
+
+  MAYDON                TIP             BOR    TAVSIF
+  --------------------  --------------  -----  ---------------------------
+  _id                   ObjectId        100%   birlamchi kalit
+  userId                ObjectId        100%   UNIQUE -> users._id
+  items                 array           100%   uzunlik 0-17, o'rtacha 0.9
+                                               279/714 savat BO'SH
+  items[].productId     ObjectId               -> products._id
+  items[].count         int                    [ENUM] 1, 2, 10
+  items[].colorLabel    string|null            tanlangan rang
+  items[].modelLabel    string|null            tanlangan model
+  items[].addedAt       date                   savatga qo'shilgan vaqt
+  createdAt / updatedAt date            100%
+
+  INDEKSLAR: _id_, userId_1 (UNIQUE)
+
+
+================================================================================
+  11. favourites  —  SEVIMLILAR (143 ta)
+================================================================================
+
+  Har foydalanuvchiga BITTA hujjat (userId UNIQUE), mahsulotlar oddiy
+  ObjectId massivi sifatida.
+
+  MAYDON                TIP         BOR    TAVSIF
+  --------------------  ----------  -----  ------------------------------
+  _id                   ObjectId    100%   birlamchi kalit
+  userId                ObjectId    100%   UNIQUE -> users._id
+  products              array       100%   uzunlik 0-114, o'rtacha 3.4
+                                           14/143 hujjat bo'sh
+  products[]            ObjectId           -> products._id
+  createdAt / updatedAt date        100%
+
+  INDEKSLAR: _id_, userId_1 (UNIQUE)
+
+
+================================================================================
+  12. product_views  —  MAHSULOT KO'RISHLARI (4 780 ta)
+================================================================================
+
+  Har (foydalanuvchi, mahsulot) juftligiga BITTA hujjat — ko'rishlar shu
+  hujjatda sanaladi (yangi hujjat qo'shilmaydi).
+
+  MAYDON            TIP        BOR    TAVSIF
+  ----------------  ---------  -----  --------------------------------------
+  _id               ObjectId   100%   birlamchi kalit
+  userId            ObjectId   100%   -> users._id
+  productId         ObjectId   100%   -> products._id
+  viewCount         int        100%   necha marta ko'rilgan (1-13)
+                                      jami: 8 480 ko'rish
+  totalDurationMs   int        100%   sahifada turgan vaqt (ms)
+                                      jami: ~2 459 daqiqa
+  lastViewedAt      date       100%   oxirgi ko'rish vaqti
+  __v               int        100%   mongoose versiya kaliti (0)
+  createdAt         date       100%
+  updatedAt         date       100%
+
+  INDEKSLAR:
+    _id_
+    userId_1_productId_1  (UNIQUE — shuning uchun hujjat takrorlanmaydi)
+    userId_1_lastViewedAt_-1
+
+
+================================================================================
+  13. payments  —  TO'LOVLAR (58 ta)
+================================================================================
+
+  Click to'lov tizimi tranzaksiyalari.
+
+  MAYDON             TIP            BOR    TAVSIF
+  -----------------  -------------  -----  ---------------------------------
+  _id                ObjectId       100%   birlamchi kalit
+  orderId            ObjectId       100%   -> orders._id
+  userId             ObjectId       100%   -> users._id
+  provider           string         100%   [ENUM] click=58
+  state              string         100%   [ENUM] pending=25, paid=19,
+                                           canceled=14
+  amount             int/double     100%   summa (so'm)
+  providerTransId    string|null    100%   Click tranzaksiya ID (33 ta),
+                                           sparse indeks
+  prepareId          int|null       100%   tayyorlash ID (33 ta)
+  createTime         int            100%   ✗ har doim 0
+  performTime        int            100%   bajarilgan vaqt (unix ms, 0=yo'q)
+  cancelTime         int            100%   bekor qilingan vaqt (unix ms)
+  fiscalQrUrl        null           100%   ✗ ISHLATILMAYDI (0/58)
+  reason             null           100%   ✗ ISHLATILMAYDI (0/58)
+  createdAt / updatedAt  date       100%
+
+  INDEKSLAR: _id_, provider_1, providerTransId_1 (sparse), orderId_1,
+             userId_1, state_1, orderId_1_provider_1_state_1
+
+
+================================================================================
+  14. promocodes  —  PROMOKODLAR (16 ta)
+================================================================================
+
+  MAYDON              TIP             BOR    TAVSIF
+  ------------------  --------------  -----  -------------------------------
+  _id                 ObjectId        100%   birlamchi kalit
+  code                string          100%   UNIQUE. NEW, WHITE, CONNECT,
+                                             MEMO, TIMUR, SARDOR…
+  discountType        string          100%   [ENUM] FIXED=13, PERCENT=3
+  discountValue       int             100%   FIXED bo'lsa so'm (15000-120000),
+                                             PERCENT bo'lsa foiz
+  minOrderAmount      int             100%   minimal buyurtma summasi
+                                             (0 … 400000)
+  maxDiscountAmount   int|null        100%   maksimal chegirma (faqat 1 tada)
+  usageLimit          int             100%   [ENUM] 1, 100, 200, 500
+  expiryDate          date            100%   amal qilish muddati
+  isActive            boolean         100%   [ENUM] true=16
+  appliesTo           string           94%   [ENUM] "ALL"
+  usedBy              array           100%   ISHLATGANLAR -> users._id
+                                             uzunlik 0-50, o'rtacha 4.5
+  savedBy             array            88%   SAQLAB QO'YGANLAR -> users._id
+                                             uzunlik 0-30, o'rtacha 4
+  userId              null            100%   ✗ ISHLATILMAYDI (0/16)
+  productId           null             88%   ✗ ISHLATILMAYDI (0/16)
+  categoryId          null             88%   ✗ ISHLATILMAYDI (0/16)
+  createdAt / updatedAt  date         100%
+
+  INDEKSLAR: _id_, code_1 (UNIQUE), savedBy_1
+
+
+================================================================================
+  15. notifications  —  BILDIRISHNOMALAR (467 ta)
+================================================================================
+
+  MAYDON            TIP            BOR    TAVSIF
+  ----------------  -------------  -----  ---------------------------------
+  _id               ObjectId       100%   birlamchi kalit
+  title             string         100%   [ENUM] "Yangi buyurtma"=248,
+                                          "Kuryer UZPOST punktiga topshirdi"=49,
+                                          "Kuryer BTS punktiga topshirdi"=47,
+                                          "Buyurtma yetkazib berildi"=39,
+                                          "Yangi izoh tasdiqlash uchun"=36,
+                                          "Izohingiz tasdiqlandi"=34,
+                                          "Buyurtma bekor qilindi"=9, …
+  body              string         100%   matn: "Yangi buyurtma keldi:
+                                          ORD-VNV6SSX6. Yakuniy summa: 205000"
+  type              string         100%   [ENUM] order=392, info=41, success=34
+  isBroadcast       boolean        100%   [ENUM] false (hammaga yuborish)
+  senderId          ObjectId|null  100%   deyarli har doim null (1 ta bor)
+  recipientIds      array          100%   -> users._id, uzunlik 1-5, o'rt. 3.6
+  readBy            array          100%   o'qiganlar -> users._id, 0-2
+  hiddenBy          array          100%   yashirganlar -> users._id, 0-1
+  createdAt / updatedAt  date      100%
+
+  --- data: ERKIN TUZILISH (hodisa turiga qarab o'zgaradi) ---
+  data.event                string  100%  [ENUM] new_order=248,
+                                          order_handed_off=96,
+                                          order_status_changed=48,
+                                          comment_pending=36,
+                                          comment_approved=34,
+                                          comment_replied=4
+  data.orderId              string   84%  orders._id (string!)
+  data.orderNumber          string   84%  "ORD-VNV6SSX6"
+  data.status               string   91%  collecting/delivered/in_transit/
+                                          canceled/checked
+  data.finalAmount          int/double 52% yakuniy summa
+  data.deliveryType         string   32%  uzpost / bts
+  data.courierId            string   21%  users._id (string!)
+  data.handedOffAt          string   21%  ISO sana MATN sifatida
+  data.externalShipmentId   string   21%  jo'natma raqami
+  data.shipmentBarcode      string   21%  barkod
+  data.shipmentTrackingUrl  string   21%  kuzatuv havolasi
+  data.pickupPointName      string   21%  punkt nomi
+  data.pickupPointAddress   string   21%  punkt manzili
+  data.commentId            string   16%  comments._id (string!)
+  data.productId            string   16%  products._id (string!)
+  data.productTitle         string   16%  mahsulot nomi
+  data.authorName           string    8%  sharh muallifi
+  data.preview              string    8%  sharh matnining boshi
+  data.rating               int       8%  baho
+  data.userId               string    8%  users._id (string!)
+  data.verifiedBy           string    7%  tasdiqlagan admin
+  data.cancelReason         string    2%  bekor qilish sababi
+  data.reply                string    1%  sotuvchi javobi
+  data.sellerName           string    1%  "ConnectAdmin"
+
+  INDEKSLAR: _id_, recipientIds_1_createdAt_-1, isBroadcast_1_createdAt_-1
+
+
+================================================================================
+  16. audit_logs  —  ADMIN HARAKATLARI JURNALI (2 140 ta)
+================================================================================
+
+  Eng "og'ir" kolleksiya (o'rtacha hujjat 1 467 bayt), chunki o'zgarish
+  oldingi va keyingi holatini to'liq saqlaydi.
+
+  MAYDON           TIP             BOR    TAVSIF
+  ---------------  --------------  -----  ---------------------------------
+  _id              ObjectId        100%   birlamchi kalit
+  user_id          string ⚠️       100%   -> users._id (STRING!)
+  user_role        string          100%   [ENUM] user=1015, courier=738,
+                                          super_admin=385, admin=2
+  action           string          100%   [ENUM] login, created, updated,
+                                          deleted
+  entity_type      string          100%   [ENUM] order=922, promo=650,
+                                          user=318, product=190, setting=28,
+                                          category=17, payment=11,
+                                          location=3, notification=1
+  entity_id        string|null     100%   o'zgargan hujjat _id (STRING!)
+  target_user_id   string|null     100%   kimga nisbatan (STRING!)
+  method           string          100%   [ENUM] POST, PATCH, PUT, DELETE
+  path             string          100%   "/api/auth/login", "/api/promos/apply"
+  ip_address       string         ~100%   "144.124.196.14"
+  user_agent       string         ~100%   brauzer satri
+  old_values       object|null     100%   O'ZGARISHDAN OLDINGI holat
+                                          (134/400 namunada bor)
+  new_values       object|null     100%   O'ZGARISHDAN KEYINGI holat
+                                          (393/400 namunada bor)
+  createdAt / updatedAt  date      100%
+
+  ⚠️ old_values va new_values — ERKIN TUZILISHLI. Namunada new_values ichida
+  165 xil, old_values ichida 154 xil kalit uchradi: entity_type ga qarab
+  butun hujjat nusxasi tushadi (masalan buyurtma bo'lsa new_values.data
+  ichida to'liq buyurtma). Maxfiy maydonlar maskalanadi:
+  new_values.code = "[REDACTED]". Fayl yuklansa new_values.__file /
+  __files ichida {name, size} qoladi.
+
+  INDEKSLAR: _id_, user_id_1, action_1, entity_type_1, entity_id_1,
+             target_user_id_1
+
+
+================================================================================
+  17. sms_logs  —  SMS JURNALI (1 093 ta)
+================================================================================
+
+  MAYDON              TIP           BOR    TAVSIF
+  ------------------  ------------  -----  ---------------------------------
+  _id                 ObjectId      100%   birlamchi kalit
+  phone               string        100%   "998906800400" (+ belgisiz!)
+  type                string        100%   [ENUM] login_otp=1090, reset_otp=3
+  provider            string        100%   [ENUM] eskiz=1093
+  message             string        100%   matn — kod MASKALANGAN:
+                                           "ConnectMobile ilovasiga kirish
+                                           uchun tasdiqlash kodi: ••••••"
+  status              string        100%   [ENUM] sent, failed
+  providerMessageId   string|null   100%   eskiz UUID
+  error               string|null   100%   xato matni (2 ta: "SMSC not found")
+  createdAt / updatedAt  date       100%
+
+  INDEKSLAR: _id_, phone_1, type_1, status_1, createdAt_-1
+
+
+================================================================================
+  18. supportmessages  —  QO'LLAB-QUVVATLASH CHATI (494 ta)
+================================================================================
+
+  MAYDON              TIP            BOR    TAVSIF
+  ------------------  -------------  -----  --------------------------------
+  _id                 ObjectId       100%   birlamchi kalit
+  userId              ObjectId       100%   -> users._id (51 ta suhbat)
+  sender              string         100%   [ENUM] user=296, operator=198
+  text                string          98%   xabar matni
+  imageUrl            string         4.8%   rasm URL (19 ta)
+  operatorName        string          40%   operator ismi
+  readByUser          boolean        100%   [ENUM] true / false
+  telegramMessageId   int             60%   Telegram'dagi xabar ID
+                                            (operator Telegram orqali javob
+                                            beradi)
+  createdAt / updatedAt  date        100%
+
+  INDEKSLAR: _id_, userId_1, telegramMessageId_1, userId_1_createdAt_1
+
+
+================================================================================
+  19. featuredproducts  —  TANLANGAN MAHSULOTLAR (18 ta)
+================================================================================
+
+  MAYDON      TIP        BOR    TAVSIF
+  ----------  ---------  -----  ------------------------------------------
+  _id         ObjectId   100%   birlamchi kalit
+  productId   ObjectId   100%   -> products._id
+  position    int        100%   UNIQUE — ko'rsatish o'rni (1-18)
+  createdAt / updatedAt  date   hammasi bir vaqtda yaratilgan
+
+  INDEKSLAR: _id_, productId_1, position_1 (UNIQUE)
+
+
+================================================================================
+  20. sliders  —  BOSH SAHIFA SLAYDERI (4 ta)
+================================================================================
+
+  MAYDON                 TIP        BOR    TAVSIF
+  ---------------------  ---------  -----  ---------------------------------
+  _id                    ObjectId   100%   birlamchi kalit
+  title                  string     100%   "Gamerlar uchun aksesuarlar"
+  color                  string     100%   RGB MATN sifatida: "22,158,248"
+  photos                 array      100%   uzunlik 1-4, o'rtacha 1.8
+  photos[]._id           ObjectId          sub-hujjat ID
+  photos[].url           string            rasm URL
+  photos[].productId     ObjectId          -> products._id (rasm bosilganda
+                                           qaysi mahsulotga o'tadi)
+  targetType             string     100%   [ENUM] product
+  isActive               boolean    100%   [ENUM] true=4
+  createdAt / updatedAt  date       100%
+
+  INDEKSLAR: faqat _id_
+
+
+================================================================================
+  21. banners  —  BANNERLAR (3 ta)
+================================================================================
+
+  MAYDON                 TIP        BOR    TAVSIF
+  ---------------------  ---------  -----  ---------------------------------
+  _id                    ObjectId   100%   birlamchi kalit
+  title                  string     100%   "Sifatli ovoz" (bittasi bo'sh)
+  image                  string     100%   banner rasmi URL
+  targetType             string     100%   [ENUM] category=2, brand=1
+  targetModel            string     100%   [ENUM] "Category"=2, "Brands"=1
+                                           ⚠️ mongoose refPath uchun — nomlar
+                                           kolleksiya nomiga MOS EMAS
+                                           (categories / brands)
+  targetId               ObjectId   100%   -> categories._id yoki brands._id
+                                           (targetModel ga qarab)
+  isActive               boolean    100%   [ENUM] true=3
+  sortOrder              int        100%   [ENUM] 0, 1
+  createdAt / updatedAt  date       100%
+
+  INDEKSLAR: _id_, isActive_1_sortOrder_1
+
+
+================================================================================
+  22. app_settings  —  ILOVA SOZLAMALARI (11 ta)
+================================================================================
+
+  Kalit-qiymat juftliklari. `value` maydoni TURLI TIPDA bo'ladi
+  (boolean yoki son) — bitta kolleksiyada aralash.
+
+  MAYDON       TIP                BOR    TAVSIF
+  -----------  -----------------  -----  --------------------------------
+  _id          ObjectId           100%   birlamchi kalit
+  key          string             100%   UNIQUE INDEKS
+  value        boolean|int        100%   qiymat (tip kalitga bog'liq)
+  updatedBy    ObjectId           100%   -> users._id (kim o'zgartirgan)
+  createdAt / updatedAt  date     100%
+
+  HOZIRGI 11 TA SOZLAMA:
+    delivery.autoShipment.bts                = false    (boolean)
+    delivery.autoShipment.uzpost             = true     (boolean)
+    cart.reminder.enabled                    = true     (boolean)
+    finance.commission.click                 = 2        (foiz)
+    finance.commission.uzpostEcom            = 2        (foiz)
+    finance.commission.btsEcom               = 3        (foiz)
+    finance.tax.percent                      = 1        (foiz)
+    finance.packaging.cost                   = 3000     (so'm)
+    finance.logistics.tezkor                 = 35000    (so'm)
+    delivery.pricing.tezkor.fee              = 35000    (so'm)
+    delivery.pricing.bts.freePickupThreshold = 200000   (so'm)
+
+  INDEKSLAR: _id_, key_1 (UNIQUE)
+
+
+================================================================================
+  23. feedbacks  —  FIKR-MULOHAZA (0 ta — BO'SH)
+================================================================================
+
+  Kolleksiya yaratilgan va indekslangan, lekin hozircha bironta hujjat yo'q.
+  Indekslardan ko'rinib turibdiki, hujjatda userId, type va status
+  maydonlari bo'lishi rejalashtirilgan.
+
+  INDEKSLAR: _id_, userId_1, type_1, status_1, status_1_createdAt_-1
+
+
+================================================================================
+  24. BOG'LANISHLAR XARITASI (munosabatlar)
+================================================================================
+
+                        ┌──────────────┐
+                        │  categories  │◄──────┐
+                        └──────────────┘       │
+                        ┌──────────────┐       │ category
+                        │    brands    │◄───┐  │
+                        └──────────────┘    │  │ brand
+                        ┌──────────────┐    │  │
+                        │  locations   │◄─┐ │  │ location
+                        └──────────────┘  │ │  │
+                                          │ │  │
+                        ┌─────────────────┴─┴──┴───┐
+              ┌────────►│        products          │◄────────┐
+              │         └──────────────────────────┘         │
+              │            ▲       ▲        ▲       ▲        │
+              │            │       │        │       │        │
+      ┌───────┴──────┐  ┌──┴───┐ ┌─┴────┐ ┌─┴─────┐ │  ┌─────┴──────────┐
+      │ orders       │  │carts │ │favou-│ │product│ │  │featuredproducts│
+      │ .products[]  │  │.items│ │rites │ │_views │ │  └────────────────┘
+      └───────┬──────┘  └──┬───┘ └─┬────┘ └─┬─────┘ │  ┌────────────────┐
+              │            │       │        │       └──│ sliders.photos │
+              │            │       │        │          └────────────────┘
+              │            │       │        │       ┌──────────────┐
+              │            │       │        │       │   comments   │
+              │            │       │        │       │ .product_id  │ (STRING)
+              │            │       │        │       └──────┬───────┘
+              ▼            ▼       ▼        ▼              ▼
+          ┌────────────────────────────────────────────────────┐
+          │                      users                         │
+          └────────────────────────────────────────────────────┘
+              ▲          ▲            ▲            ▲        ▲
+              │          │            │            │        │
+        ┌─────┴────┐ ┌───┴──────┐ ┌───┴────────┐ ┌─┴──────┐ └── audit_logs
+        │ payments │ │promocodes│ │supportmess-│ │notific-│     (STRING)
+        │ .userId  │ │.usedBy[] │ │ages.userId │ │ations  │
+        └────┬─────┘ │.savedBy[]│ └────────────┘ │.recipi-│
+             │       └──────────┘                │entIds[]│
+             ▼                                   └────────┘
+         orders._id
+
+  TO'LIQ HAVOLALAR JADVALI:
+  ---------------------------------------------------------------------------
+  QAYERDAN                            QAYERGA           TIP        HOLAT
+  ---------------------------------------------------------------------------
+  categories.parent                -> categories._id    ObjectId   59 ta null
+                                     (o'z-o'ziga havola / ierarxiya)
+  products.category                -> categories._id    ObjectId   0 ta yo'q
+  products.brand                   -> brands._id        ObjectId   0 ta yo'q
+                                                                   (178 null)
+  products.location                -> locations._id     ObjectId   0 ta yo'q
+  orders.userId                    -> users._id         ObjectId   ⚠️ 29 ta yo'q
+  orders.products[].productId      -> products._id      ObjectId   0/371 yo'q
+  orders.courierId                 -> users._id         ObjectId
+  orders.confirmedBy               -> users._id         ObjectId
+  orders.collectedLocations[]      -> locations._id     ObjectId
+  orders.promoCodeId               -> promocodes._id    ObjectId
+  comments.product_id              -> products._id      ⚠️ STRING  0/102 yo'q
+  comments.user_id                 -> users._id         ⚠️ STRING  ⚠️ 1 ta yo'q
+  comments.repliedBy               -> users._id         ObjectId
+  carts.userId                     -> users._id         ObjectId   UNIQUE
+  carts.items[].productId          -> products._id      ObjectId
+  favourites.userId                -> users._id         ObjectId   UNIQUE
+  favourites.products[]            -> products._id      ObjectId
+  product_views.userId             -> users._id         ObjectId   } UNIQUE
+  product_views.productId          -> products._id      ObjectId   } juftlik
+  payments.orderId                 -> orders._id        ObjectId
+  payments.userId                  -> users._id         ObjectId
+  promocodes.usedBy[] / savedBy[]  -> users._id         ObjectId
+  notifications.recipientIds[]     -> users._id         ObjectId
+  notifications.readBy[]/hiddenBy[]-> users._id         ObjectId
+  notifications.data.*Id           -> har xil           ⚠️ STRING
+  supportmessages.userId           -> users._id         ObjectId
+  featuredproducts.productId       -> products._id      ObjectId
+  sliders.photos[].productId       -> products._id      ObjectId
+  banners.targetId                 -> categories/brands ObjectId   targetModel
+                                                                   ga qarab
+  app_settings.updatedBy           -> users._id         ObjectId
+  audit_logs.user_id / entity_id / target_user_id       ⚠️ STRING
+  ---------------------------------------------------------------------------
+
+  ⚠️ MongoDB FOREIGN KEY'ni MAJBURLAMAYDI. Yuqoridagi "holat" ustuni jonli
+  bazada tekshirilgan natija. Ikkita uzilish bor:
+    · orders.userId — 29 ta buyurtma o'chirilgan foydalanuvchiga ishora
+      qiladi (users soft-delete qilinganda buyurtma qoladi);
+    · comments.user_id — 1 ta sharh muallifi topilmaydi.
+  Ya'ni JOIN ($lookup) qilganda natija BO'SH bo'lishi mumkin — kod buni
+  hisobga olishi kerak.
+
+
+================================================================================
+  25. TIP NOMUVOFIQLIKLARI — ENG KO'P XATO QILINADIGAN JOY
+================================================================================
+
+  Bir xil ma'noli maydon turli kolleksiyada TURLI TIPDA saqlanadi. Bu —
+  eng ko'p vaqt yeydigan xato manbai.
+
+  ObjectId SIFATIDA saqlanadi:
+    orders.userId, carts.userId, favourites.userId, product_views.userId,
+    payments.userId, supportmessages.userId, notifications.recipientIds[],
+    products.category / brand / location, orders.products[].productId
+
+  STRING SIFATIDA saqlanadi (⚠️):
+    comments.product_id           comments.user_id
+    audit_logs.user_id            audit_logs.entity_id
+    audit_logs.target_user_id     notifications.data.orderId
+    notifications.data.productId  notifications.data.commentId
+    notifications.data.userId     notifications.data.courierId
+
+  TO'G'RI:
+    db.comments.find({ product_id: String(productId) })
+    db.orders.find({ userId: new ObjectId(userId) })
+  XATO (bo'sh natija qaytaradi):
+    db.comments.find({ product_id: new ObjectId(productId) })
+
+  BOSHQA NOZIK JOYLAR:
+    · products.variants[] da _id YO'Q (0/853) — variantni faqat massivdagi
+      o'rni yoki colorLabel+modelLabel bo'yicha aniqlash mumkin.
+    · orders.location da _id BOR, pickupOffice va pickupPoint da YO'Q.
+    · sms_logs.phone "+" belgisiz ("998906800400"), users.phoneNumber esa
+      "+" bilan ("+998906800400").
+    · products.discount, rating_average, orders.totalAmount / finalAmount,
+      payments.amount — ba'zan int, ba'zan double (aralash tip).
+    · app_settings.value — ba'zan boolean, ba'zan son.
+    · banners.targetModel "Category" / "Brands" — kolleksiya nomlari esa
+      "categories" / "brands" (mos EMAS).
+    · brands da nom `title` maydonida, categories da esa `name` da.
+    · notifications.data.handedOffAt — sana MATN sifatida
+      ("2026-09-16T09:43:42.977Z"), date emas.
+    · __v (mongoose versiya kaliti) faqat 2 ta kolleksiyada bor:
+      comments (102/102) va product_views (4780/4780). Qolgan 19 ta
+      kolleksiyada YO'Q — ular mongoose'dan boshqa yo'l bilan yoziladi.
+
+
+================================================================================
+  26. HAR DOIM BO'SH (ishlatilmayotgan) MAYDONLAR
+================================================================================
+
+  Bu maydonlar sxemada bor, lekin jonli bazada hech qachon to'ldirilmagan:
+
+    products.spic                 0/853 ta to'ldirilgan (soliq kodi)
+    products.packageCode          0/853 (qadoq kodi)
+    payments.fiscalQrUrl          0/58  (fiskal QR)
+    payments.reason               0/58  (bekor qilish sababi)
+    payments.createTime           58/58 — bor, lekin qiymati har doim 0
+    promocodes.userId             0/16
+    promocodes.productId          0/16
+    promocodes.categoryId         0/16  (ya'ni promokod har doim "ALL")
+    orders.pickupLocationId       0/301
+    orders.pickupOffice.officeId  faqat null
+    notifications.senderId        1/467 (deyarli har doim null)
+    feedbacks                     butun kolleksiya bo'sh
+
+
+================================================================================
+  27. YOZUV QULFI — src/mongo.js (BIZNING ILOVA UCHUN)
+================================================================================
+
+  Bu baza jonli do'konning ma'lumoti. Bizga yozish huquqi berilmagan,
+  shuning uchun `src/mongo.js` moduli YUKLANISHI BILAN drayverning barcha
+  yozuv metodlari o'chiriladi — chaqirilsa so'rov serverga ketmaydi,
+  darhol Error tashlanadi.
+
+  TAQIQLANGAN (Collection.prototype):
+    insertOne, insertMany, updateOne, updateMany, replaceOne, deleteOne,
+    deleteMany, findOneAndUpdate, findOneAndReplace, findOneAndDelete,
+    bulkWrite, drop, rename, createIndex, createIndexes, dropIndex,
+    dropIndexes, createSearchIndex, dropSearchIndex, updateSearchIndex,
+    insert, update, remove, save
+
+  TAQIQLANGAN (Db.prototype):
+    dropDatabase, createCollection, dropCollection, renameCollection
+
+  BESHTA TOR ESHIK (istisno) — WRITE_ALLOW ro'yxati:
+
+    id         KOLLEKSIYA  METOD       RUXSAT ETILGAN MAYDONLAR
+    ---------  ----------  ----------  -----------------------------------
+    comment    comments    insertOne   (yangi sharh qo'shish)
+    user       users       insertOne   (sharh muallifi — hisobsiz mijoz)
+    keywords   products    updateOne   searchKeywords
+    rating     products    updateOne   rating_count, rating_average
+    benefits   products    updateOne   description (AFZALLIKLAR ro'yxati)
+
+  Eshiklar generik `updateOne` ni TASHQARIGA CHIQARMAYDI. Faqat nomlangan
+  funksiyalar beriladi:
+    commentsWriter()  -> insertOne(doc)
+    usersWriter()     -> insertOne(doc)
+    keywordsWriter()  -> setKeywords(ObjectId, string[])
+    ratingWriter()    -> setRating(ObjectId, {count, average})
+    benefitsWriter()  -> setBenefits(ObjectId, string)
+
+  Ular ichkarida:
+    · filtrni o'zi quradi — doim { _id: <bitta ObjectId> };
+    · operatorni o'zi quradi — doim $set ($inc, $unset, $pull YO'Q);
+    · maydon nomlarini o'zi qo'yadi (+ updatedAt).
+
+  Ya'ni narx (variants.price), qoldiq (variants.stock), status, about,
+  variantlar — hech biriga tegib bo'lmaydi va bir vaqtda bir nechta
+  hujjatni o'zgartirib bo'lmaydi.
+
+  Ulanish sozlamalari:
+    readPreference    : secondaryPreferred (o'qish yukini asosiy tugundan olib
+                        tashlash uchun)
+    appName           : narx-radar-analitika
+    Holat tekshiruvi  : /api/health -> mongoStatus()
+
+
+================================================================================
+  28. ANALITIKA KO'RSATKICHLARI QAYERDAN OLINADI
+================================================================================
+
+  KO'RSATKICH     MANBA               HISOBLASH USULI
+  --------------  ------------------  --------------------------------------
+  Sotilgan        orders              products[].count yig'indisi,
+                                      status ≠ canceled
+  Yetkazilgan     orders              status = delivered bo'lganlari
+  Tushum          orders × products   sotilgan dona × joriy narx (taxminiy)
+  Ko'rilgan       product_views       viewCount yig'indisi (jami 8 480)
+  Tashrifchi      product_views       hujjatlar soni (har foydalanuvchiga 1 ta)
+  Savatda         carts               items[].count yig'indisi (joriy holat)
+  Sevimli         favourites          products[] ichida uchrashi
+  Narx            products            variants[].price ning eng kichigi
+  Qoldiq          products            variants[].stock yig'indisi
+  Kategoriya      categories          products.category -> categories.name
+  Brend           brands              products.brand -> brands.title
+
+  (manba: src/schema.js -> SOURCES, src/analytics.js)
+
+
+================================================================================
+  29. TEZ MA'LUMOTNOMA — FOYDALI SO'ROVLAR
+================================================================================
+
+  # Sotuvdagi mahsulotlar, eng arzon variant narxi bilan
+  db.products.aggregate([
+    { $match: { status: true } },
+    { $addFields: { minPrice: { $min: "$variants.price" },
+                    totalStock: { $sum: "$variants.stock" } } },
+    { $sort: { minPrice: 1 } }
+  ])
+
+  # Mahsulotning tasdiqlangan sharhlari (product_id STRING!)
+  db.comments.find({ product_id: "6a6e621823ef59fdaeda088d",
+                     is_verified: "checked" })
+
+  # Reytingni qayta hisoblash (bizning ratingWriter shuni qiladi)
+  db.comments.aggregate([
+    { $match: { is_verified: "checked" } },
+    { $group: { _id: "$product_id", count: { $sum: 1 },
+                average: { $avg: "$rating" } } }
+  ])
+
+  # Eng ko'p sotilgan mahsulotlar
+  db.orders.aggregate([
+    { $match: { status: { $ne: "canceled" } } },
+    { $unwind: "$products" },
+    { $group: { _id: "$products.productId",
+                sold: { $sum: "$products.count" } } },
+    { $sort: { sold: -1 } }, { $limit: 20 }
+  ])
+
+  # Mahsulot + kategoriya + brend nomi bilan
+  db.products.aggregate([
+    { $lookup: { from: "categories", localField: "category",
+                 foreignField: "_id", as: "cat" } },
+    { $lookup: { from: "brands", localField: "brand",
+                 foreignField: "_id", as: "br" } },
+    { $addFields: { categoryName: { $first: "$cat.name" },
+                    brandName:    { $first: "$br.title" } } },
+    { $project: { cat: 0, br: 0 } }
+  ])
+
+  # Afzalliklari ro'yxat emas, paragraf bo'lib qolgan mahsulotlar (211 ta)
+  db.products.find({ description: { $not: /\n/ },
+                     $expr: { $gt: [{ $strLenCP: "$description" }, 0] } })
+
+  # Kalit so'zlari AI tomonidan yozilmagan mahsulotlar (456 ta)
+  db.products.find({ generatedBy: null })
+
+
+================================================================================
+  HUJJAT OXIRI
+  Yaratilgan: 2026-09-16 · jonli `connect-store` bazasi o'rganib chiqilib
+  Manba: src/mongo.js, src/schema.js, ecosystem.config.cjs + jonli so'rovlar
+================================================================================

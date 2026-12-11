@@ -1,0 +1,183 @@
+/* ══ Dizayn tokenlari ══════════════════════════════════════════════
+   Butun interfeys shu qiymatlardan quriladi. Rang yoki masofa kerak
+   bo'lsa — bu yerdan olinadi, komponentda qo'lda yozilmaydi. Shu sabab
+   uchala sahifa bir xil ritm va kontrastga ega bo'ladi.
+
+   ── IKKI MAVZU ──────────────────────────────────────────────────
+   `:root` — kun rejimi. `:root[data-theme="dark"]` — tun rejimi.
+   Tanlov `index.html` dagi kichik skript orqali sahifa chizilishidan
+   OLDIN qo'yiladi, shuning uchun yangilashda oq ekran chaqnamaydi.
+   "Tizim" tanlovi ham o'sha skriptda hal qilinadi, ya'ni CSS da
+   `prefers-color-scheme` bloki takrorlanmaydi — dark qiymatlar bir
+   joyda turadi.
+
+   ── MATN RANGLARI HISOB BILAN TANLANGAN ─────────────────────────
+   Har bir matn rangi o'z yuzasiga nisbatan WCAG AA (4.5:1) dan
+   o'tadi. Ilgari `--tx-3` oq fonda 2.59:1 edi — KPI yorliqlari va
+   izohlari aynan shu rang bilan yozilgani uchun o'qish qiyin edi.
+   Endi 5.26:1. Status ranglari ham (yashil, sariq, ko'k) matn
+   sifatida ishlatilgani uchun quyuqlashtirildi.
+   ══════════════════════════════════════════════════════════════════ */
+
+:root{
+  color-scheme:light;
+
+  /* ── Neytral shkala (sovuq kulrang): 0 = eng yorug', 950 = eng quyuq ── */
+  --n0:#ffffff;
+  --n25:#fcfcfe;
+  --n50:#f7f8fb;
+  --n100:#f1f2f7;
+  --n150:#e9ebf2;
+  --n200:#dfe2ec;
+  --n300:#c5cad9;
+  --n400:#9aa0b8;
+  --n500:#767d99;
+  --n600:#5b607a;
+  --n700:#3d4258;
+  --n800:#252940;
+  --n900:#14162a;
+  --n950:#0d0c1d;
+
+  /* ── Brend ── */
+  --p50:#f2f0fe;  --p100:#e7e4fd;  --p200:#d0cbfb;
+  --p300:#aea5f6; --p400:#8b7ef1;  --p500:#6b5ce9;
+  --p600:#5b50e8; --p700:#4a3fd0;  --p800:#3d34a8;
+
+  /* Brend rangidagi MATN. To'ldirish (`--p600`) va matn ajratilgan:
+     tun rejimida to'ldirish yorqin qoladi, matn esa yorug'lashadi. */
+  --p-ink:#4a3fd0;              /* oq fonda 7.21:1 */
+
+  /* ── Semantik (matn sifatida ham ishlatiladi — AA dan o'tadi) ── */
+  --ok:#0b7a44;    --ok-bg:#e9f7ef;   --ok-bd:#bfe5cf;     /* 5.41:1 */
+  --warn:#9a5a05;  --warn-bg:#fef3e6; --warn-bd:#f6d7ab;   /* 5.47:1 */
+  --bad:#c62630;   --bad-bg:#fdeeee;  --bad-bd:#f6c9cb;    /* 5.64:1 */
+  --info:#0a6c8a;  --info-bg:#e6f5fa; --info-bd:#b3e0ec;   /* 5.96:1 */
+  --gold:#8a5a02;  --gold-bg:#fef7e6; --gold-bd:#f3ddad;   /* 5.93:1 */
+
+  /* ── Marketplace (brend ranglari — mavzuga bog'liq emas) ── */
+  --uzum:#7000ff; --yandex:#fc3f1d; --asaxiy:#f39200;
+
+  /* ── Yuzalar ── */
+  --bg:#f7f8fb;
+  --surface:#ffffff;
+  --surface-2:#fcfcfe;
+  --surface-3:#f1f2f7;
+  --line:#e9ebf2;
+  --line-strong:#dfe2ec;
+
+  /* Quyuq chip (AI "mos emas" belgisi kabi) — har ikkala mavzuda
+     fon bilan qarama-qarshi turishi kerak, shuning uchun alohida. */
+  --chip-bg:#3d4258;
+  --chip-fg:#ffffff;
+
+  /* ── Matn ── */
+  --tx:#14162a;      /* 17.8:1 */
+  --tx-2:#4d5470;    /*  7.5:1 */
+  --tx-3:#646b87;    /*  5.3:1 */
+  --tx-inv:#ffffff;
+
+  /* ── Yon panel (ikkala mavzuda ham quyuq) ── */
+  --side-w:264px;
+  --side-bg:#0d0c1d;
+  --side-line:rgba(255,255,255,.07);
+  --side-tx:#a9adc8;
+  --side-tx-2:#6b6f8c;
+
+  /* ── Soyalar: past kontrast, ko'p qatlam ── */
+  --sh-1:0 1px 2px rgba(20,22,42,.05);
+  --sh-2:0 1px 2px rgba(20,22,42,.05), 0 4px 12px rgba(20,22,42,.05);
+  --sh-3:0 2px 4px rgba(20,22,42,.05), 0 12px 28px rgba(20,22,42,.08);
+  --sh-pop:0 8px 24px rgba(20,22,42,.12), 0 2px 6px rgba(20,22,42,.08);
+  --ring:0 0 0 3px var(--p100);
+  --scrim:rgba(13,12,29,.55);
+
+  /* ── Masofa (4px tarmoq) ── */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px;
+  --s6:24px; --s7:32px; --s8:40px; --s9:56px;
+
+  /* ── Radius ── */
+  --r-sm:8px; --r-md:10px; --r-lg:14px; --r-xl:18px; --r-full:999px;
+
+  /* ── Shrift ── */
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --font-display:'Space Grotesk','Inter',sans-serif;
+  --font-mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+
+  /* ── Harakat ── */
+  --t-fast:120ms cubic-bezier(.4,0,.2,1);
+  --t:170ms cubic-bezier(.4,0,.2,1);
+}
+
+/* ══ TUN REJIMI ═══════════════════════════════════════════════════
+   Bu oddiy "teskari aylantirish" emas. Quyuq fonda to'q ranglar
+   o'qilmaydi, shuning uchun status ranglari yorug'lashtirilgan, fon
+   tuslari esa quyuq va past to'yinganlikda qayta tanlangan.
+
+   Neytral shkalaning MA'NOSI saqlanadi (kichik raqam — yuza,
+   katta raqam — matn), faqat yo'nalishi teskari. Shu tufayli
+   `var(--n300)` bilan chizilgan chegara tun rejimida ham chegara
+   bo'lib qolaveradi — komponentlarni qayta yozish shart emas.
+   ══════════════════════════════════════════════════════════════════ */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+
+  /* Shkala teskari: 0 = eng quyuq yuza, 950 = eng yorug' matn */
+  --n0:#12131e;
+  --n25:#171826;
+  --n50:#1c1e2e;
+  --n100:#22243a;
+  --n150:#282b44;
+  --n200:#31354f;
+  --n300:#414763;
+  --n400:#5d6482;
+  --n500:#7b82a0;
+  --n600:#959cb8;
+  --n700:#b4bad0;
+  --n800:#d2d6e5;
+  --n900:#e9ebf6;
+  --n950:#f5f6fc;
+
+  /* Brend: to'ldirish uchun yorqin qoladi, tuslar quyuqlashadi */
+  --p50:#1e1c3a;  --p100:#282450;  --p200:#3a3470;
+  --p300:#5c52b8; --p400:#8b7ef1;  --p500:#7d6ff0;
+  --p600:#6b5ce9; --p700:#8577f2;  --p800:#a99ffa;
+  --p-ink:#a99ffa;              /* quyuq yuzada 6.9:1 */
+
+  /* Status: yorug'lashtirilgan matn + quyuq, past to'yingan fon */
+  --ok:#45d18a;    --ok-bg:#10291d;   --ok-bd:#1e4b34;
+  --warn:#f2a742;  --warn-bg:#2c2010; --warn-bd:#553b16;
+  --bad:#ff7b82;   --bad-bg:#2e1519;  --bad-bd:#57262c;
+  --info:#3ec0e0;  --info-bg:#0d2630; --info-bd:#17495b;
+  --gold:#e8b53d;  --gold-bg:#2b2210; --gold-bd:#523f14;
+
+  /* Yuzalar: sahifa eng quyuq, kartalar undan yorug'roq — "suzib" tursin */
+  --bg:#0f1018;
+  --surface:#171826;
+  --surface-2:#1c1e2e;
+  --surface-3:#252840;
+  --line:#262a40;
+  --line-strong:#343954;
+
+  --chip-bg:#d2d6e5;
+  --chip-fg:#12131e;
+
+  /* Matn */
+  --tx:#e9ebf6;      /* 14.8:1 */
+  --tx-2:#b0b6cf;    /*  8.7:1 */
+  --tx-3:#8f96b2;    /*  6.0:1 */
+  --tx-inv:#12131e;
+
+  /* Yon panel sahifadan bir pog'ona quyuqroq */
+  --side-bg:#0a0b13;
+  --side-line:rgba(255,255,255,.06);
+  --side-tx:#9ba1bd;
+  --side-tx-2:#636885;
+
+  /* Quyuq fonda soya ko'rinmaydi — u kuchliroq va chuqurroq bo'lishi kerak */
+  --sh-1:0 1px 2px rgba(0,0,0,.3);
+  --sh-2:0 1px 2px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.28);
+  --sh-3:0 2px 4px rgba(0,0,0,.3), 0 12px 28px rgba(0,0,0,.4);
+  --sh-pop:0 8px 32px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.4);
+  --ring:0 0 0 3px rgba(107,92,233,.35);
+  --scrim:rgba(5,5,12,.7);
+}

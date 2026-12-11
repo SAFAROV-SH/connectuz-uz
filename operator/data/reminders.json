@@ -1,0 +1,155 @@
+{
+ "items": [
+  {
+   "id": "bf20fab677ce",
+   "title": "JBL bo'yicha",
+   "note": "Vakumligi bor yoki yo'qligini bilib erish",
+   "dueAt": "2026-11-14T04:00:00.000Z",
+   "assignee": {
+    "login": "admin",
+    "name": "Ibrohim"
+   },
+   "customer": null,
+   "order": null,
+   "status": "done",
+   "createdAt": "2026-11-13T18:35:00.164Z",
+   "createdBy": {
+    "login": "admin",
+    "name": "Ibrohim"
+   },
+   "updatedAt": "2026-11-17T05:16:13.141Z",
+   "doneAt": "2026-11-17T05:16:13.141Z",
+   "doneBy": {
+    "login": "admin",
+    "name": "Ibrohim"
+   },
+   "history": [
+    {
+     "at": "2026-11-13T18:35:00.164Z",
+     "by": {
+      "login": "admin",
+      "name": "Ibrohim"
+     },
+     "action": "created"
+    },
+    {
+     "at": "2026-11-17T05:16:13.141Z",
+     "by": {
+      "login": "admin",
+      "name": "Ibrohim"
+     },
+     "action": "done"
+    }
+   ],
+   "doneComment": null
+  },
+  {
+   "id": "a6da1f2aa078",
+   "title": "Tapok",
+   "note": "Tapok napalchik keganda xabar berish",
+   "dueAt": "2026-12-30T05:00:00.000Z",
+   "assignee": {
+    "login": "admin",
+    "name": "Ibrohim"
+   },
+   "customer": {
+    "userId": null,
+    "name": null,
+    "phone": "+998200103320"
+   },
+   "order": null,
+   "status": "done",
+   "createdAt": "2026-12-02T08:22:52.614Z",
+   "createdBy": {
+    "login": "admin",
+    "name": "Ibrohim"
+   },
+   "updatedAt": "2026-12-08T17:36:36.181Z",
+   "doneAt": "2026-12-08T17:36:36.181Z",
+   "doneBy": {
+    "login": "admin",
+    "name": "Ibrohim"
+   },
+   "history": [
+    {
+     "at": "2026-12-02T08:22:52.614Z",
+     "by": {
+      "login": "admin",
+      "name": "Ibrohim"
+     },
+     "action": "created"
+    },
+    {
+     "at": "2026-12-02T08:23:34.898Z",
+     "by": {
+      "login": "admin",
+      "name": "Ibrohim"
+     },
+     "action": "edited",
+     "fields": [
+      "customer"
+     ]
+    },
+    {
+     "at": "2026-12-08T17:36:36.181Z",
+     "by": {
+      "login": "admin",
+      "name": "Ibrohim"
+     },
+     "action": "done"
+    }
+   ],
+   "doneComment": null
+  },
+  {
+   "id": "156222ccb38f",
+   "title": "Tapok napalchikga Hoco qo'shib yuborish kerak",
+   "note": null,
+   "dueAt": "2026-12-09T04:00:00.000Z",
+   "assignee": {
+    "login": "admin",
+    "name": "Ibrohim"
+   },
+   "customer": {
+    "userId": "6b18331a34f5ccb6c706349a",
+    "name": "Javlon Rustamov",
+    "phone": "+998946674115"
+   },
+   "order": {
+    "id": "6b1838f08489d2324744dab4",
+    "number": "ORD-SNZHUMXX"
+   },
+   "status": "done",
+   "createdAt": "2026-12-08T17:37:30.351Z",
+   "createdBy": {
+    "login": "admin",
+    "name": "Ibrohim"
+   },
+   "updatedAt": "2026-12-09T10:31:53.399Z",
+   "doneAt": "2026-12-09T10:31:53.399Z",
+   "doneBy": {
+    "login": "admin",
+    "name": "Ibrohim"
+   },
+   "history": [
+    {
+     "at": "2026-12-08T17:37:30.351Z",
+     "by": {
+      "login": "admin",
+      "name": "Ibrohim"
+     },
+     "action": "created"
+    },
+    {
+     "at": "2026-12-09T10:31:53.399Z",
+     "by": {
+      "login": "admin",
+      "name": "Ibrohim"
+     },
+     "action": "done"
+    }
+   ],
+   "doneComment": null
+  }
+ ]
+}

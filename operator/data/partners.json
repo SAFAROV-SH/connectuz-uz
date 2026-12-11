@@ -1,0 +1,59 @@
+{
+ "partners": [
+  {
+   "id": "88012800a14a",
+   "name": "UzPost",
+   "category": "pochta",
+   "phones": [
+    {
+     "label": "Call Center",
+     "number": "1165"
+    }
+   ],
+   "contacts": [
+    {
+     "id": "6a05bbcedfac",
+     "name": "Baxtiyor Jo‘rayev",
+     "role": "Pochta bo‘yicha muammolar menejeri",
+     "phone": null,
+     "telegram": "@bahtiyor1976",
+     "note": "Jo‘natma belgilangan muddatdan kechiksa yoki shunga o‘xshash pochta muammolari bo‘lsa, yozing."
+    }
+   ],
+   "note": null,
+   "createdAt": "2026-11-03T17:51:15.549Z",
+   "createdBy": "Tizim",
+   "updatedAt": "2026-11-03T17:51:15.549Z",
+   "updatedBy": "Tizim"
+  },
+  {
+   "id": "44fa8ce9d119",
+   "name": "BTS Pochta",
+   "category": "pochta",
+   "phones": [
+    {
+     "label": "Call Center",
+     "number": "+998 71 207 08 09"
+    }
+   ],
+   "contacts": [],
+   "note": null,
+   "createdAt": "2026-11-03T17:51:15.549Z",
+   "createdBy": "Tizim",
+   "updatedAt": "2026-11-03T17:51:15.549Z",
+   "updatedBy": "Tizim"
+  }
+ ],
+ "notes": [
+  {
+   "id": "91d29db140af",
+   "partnerId": "88012800a14a",
+   "title": "Muammo yuzaga kelsa",
+   "text": "Kechikkan jo‘natma yoki boshqa pochta muammosi bo‘yicha Baxtiyor Jo‘rayevga Telegram orqali yozing: @bahtiyor1976",
+   "createdAt": "2026-11-03T17:51:15.549Z",
+   "createdBy": "Tizim",
+   "updatedAt": "2026-11-03T17:51:15.549Z",
+   "updatedBy": "Tizim"
+  }
+ ]
+}

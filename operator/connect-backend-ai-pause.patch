@@ -1,0 +1,111 @@
+From f0623c8ab1ab9047578e1f14facd335956e7f4b7 Mon Sep 17 00:00:00 2001
+From: Safarov <safarovdeveloper@gmail.com>
+Date: Sun, 1 Nov 2026 09:07:51 +0000
+Subject: [PATCH] =?UTF-8?q?feat(ai-chat):=20operator=20AI'ni=20to'xtatsa?=
+ =?UTF-8?q?=20=E2=80=94=20AI=20javob=20bermaydi?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Operator CRM paneli (/operator) «AI'ni to'xtatish» tugmasi bilan
+`supportthreadstates.aiPausedAt` ni qo'yadi (_id = users._id). Shu belgi
+bor ekan, mijoz xabari saqlanadi, AI chaqirilmaydi va limitlarga
+kirmaydi; javob `{ userMessage, reply: null, operatorMode: true }`.
+Panelda «Yakunlash» bosilganda belgi o'chadi va AI yana javob beradi.
+
+Belgini o'qishda xato bo'lsa AI odatdagidek ishlaydi (fail-open).
+
+⚠️ Mobil ilova `reply: null` ni ko'tarishi kerak.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/ai-assistant/ai-chat.service.ts | 59 ++++++++++++++++++++++++++++-
+ 1 file changed, 58 insertions(+), 1 deletion(-)
+
+diff --git a/src/ai-assistant/ai-chat.service.ts b/src/ai-assistant/ai-chat.service.ts
+index e92042e..f072ac2 100644
+--- a/src/ai-assistant/ai-chat.service.ts
++++ b/src/ai-assistant/ai-chat.service.ts
+@@ -145,7 +145,10 @@ export class AiChatService implements OnModuleInit {
+     return { ok: true };
+   }
+ 
+-  async send(userId: string, text: string): Promise<{ userMessage: AiClientMessage; reply: AiClientMessage }> {
++  async send(
++    userId: string,
++    text: string,
++  ): Promise<{ userMessage: AiClientMessage; reply: AiClientMessage | null; operatorMode?: boolean }> {
+     const cfg = await this.aiSettings.getRuntimeConfig();
+     if (!cfg) throw new ServiceUnavailableException("AI yordamchi hozir mavjud emas — operator bilan bog'laning");
+ 
+@@ -155,6 +158,13 @@ export class AiChatService implements OnModuleInit {
+     if (!locked) throw new ConflictException('Oldingi savolingizga javob tayyorlanmoqda, biroz kuting');
+ 
+     try {
++      // Operator suhbatni o'z qo'liga olgan (Operator CRM paneli) — AI
++      // chaqirilmaydi, xabar saqlanadi va operator javobini kutadi.
++      // Limitlarga kirmaydi: bu AI so'rovi emas.
++      if (await this.isAiPausedForUser(userId)) {
++        return await this.saveForOperator(userId, text);
++      }
++
+       await this.enforceLimits(userId, cfg);
+ 
+       const conv = await this.getOrCreateConversation(userId, text);
+@@ -482,6 +492,53 @@ export class AiChatService implements OnModuleInit {
+     }
+   }
+ 
++  /**
++   * Operator AI'ni shu mijoz uchun to'xtatganmi.
++   *
++   * Belgini Operator CRM paneli (`/operator`) qo'yadi: `supportthreadstates`
++   * kolleksiyasi, `_id` = `users._id`, maydon `aiPausedAt`. Panel «Yakunlash»
++   * bosilganda uni o'chiradi — shundan keyin AI yana javob beradi. Belgi
++   * mijoz bo'yicha (suhbat bo'yicha emas): mijoz «Yangi suhbat» bossa ham
++   * operator rejimi saqlanadi.
++   *
++   * Xato bo'lsa — AI odatdagidek ishlaydi (fail-open): baza muammosi mijozni
++   * javobsiz qoldirmasin.
++   */
++  private async isAiPausedForUser(userId: string): Promise<boolean> {
++    try {
++      const doc = await this.conversationModel.db
++        .collection('supportthreadstates')
++        .findOne(
++          { _id: new Types.ObjectId(userId), aiPausedAt: { $ne: null } },
++          { projection: { _id: 1 } },
++        );
++      return !!doc;
++    } catch (err) {
++      this.logger.warn(`AI pauza tekshiruvi o'tkazib yuborildi: ${err instanceof Error ? err.message : String(err)}`);
++      return false;
++    }
++  }
++
++  /** AI to'xtatilganda — mijoz xabari saqlanadi, javob operatordan keladi. */
++  private async saveForOperator(userId: string, text: string) {
++    const conv = await this.getOrCreateConversation(userId, text);
++    const userDoc = await this.messageModel.create({
++      conversationId: conv._id,
++      userId: new Types.ObjectId(userId),
++      role: AiMessageRole.USER,
++      text,
++    });
++    await this.conversationModel.updateOne(
++      { _id: conv._id },
++      { $inc: { messageCount: 1 }, $set: { lastMessageAt: new Date() } },
++    );
++    return {
++      userMessage: toClient(userDoc.toObject() as unknown as AiMessageLean),
++      reply: null,
++      operatorMode: true,
++    };
++  }
++
+   private async findActiveConversation(userId: string): Promise<AiConversationLean | null> {
+     const conv = await this.conversationModel
+       .findOne({ userId: new Types.ObjectId(userId), closedAt: null })
+-- 
+2.43.0
+

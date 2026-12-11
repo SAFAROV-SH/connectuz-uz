@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex">
+  <title>Hub SSO</title>
+</head>
+<body>
+  <!--
+    Hub → panel avtomatik kirish ko'prigi.
+
+    Bu sahifa https://connectuz.uz/hub/sso.html manzilida, hub.connectuz.uz
+    ichida KO'RINMAS iframe sifatida ochiladi. Panellar (vazifa, search,
+    operator) connectuz.uz da turadi va seansni o'z domenida saqlaydi:
+    cookie (search, operator) yoki localStorage (vazifa). Hub boshqa
+    subdomenda bo'lgani uchun buni o'zi qila olmaydi — shuning uchun
+    login/parol shu sahifaga postMessage orqali beriladi, u esa panelning
+    o'z kirish API'sini SHU domendan chaqiradi.
+
+    · Parol URL'ga yozilmaydi (tarixda, jurnalda qolmaydi).
+    · Xabar faqat https://hub.connectuz.uz dan qabul qilinadi.
+    · Panel kodlariga hech narsa qo'shilmagan — ular odatdagi kirishni ko'radi.
+  -->
+  <script>
+    (function () {
+      'use strict';
+      var HUB = 'https://hub.connectuz.uz';
+      if (window.parent === window) return;
+
+      var PANELS = {
+        vazifa: {
+          url: '/vazifa/api/auth/login',
+          // vazifa JWT'ni javobda qaytaradi, mijoz uni localStorage'da saqlaydi
+          done: function (data) {
+            if (!data || !data.token) throw new Error('Token kelmadi');
+            localStorage.setItem('cm-token', data.token);
+          }
+        },
+        // search va operator HttpOnly cookie qo'yadi — javobning o'zi yetarli
+        search: { url: '/search/api/auth/login' },
+        operator: { url: '/operator/api/auth/login' }
+      };
+
+      function login(panel, username, password) {
+        var p = PANELS[panel];
+        if (!p) return Promise.reject(new Error("Noma'lum panel"));
+        return fetch(p.url, {
+          method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: username, password: password })
+        }).then(function (res) {
+          return res.text().then(function (t) {
+            var data = null;
+            try { data = t ? JSON.parse(t) : null; } catch (e) {}
+            if (!res.ok || (data && data.ok === false)) {
+              var err = new Error((data && data.error) || ('Xatolik (' + res.status + ')'));
+              err.status = res.status;
+              throw err;
+            }
+            if (p.done) p.done(data);
+          });
+        });
+      }
+
+      window.addEventListener('message', function (e) {
+        if (e.origin !== HUB || e.source !== window.parent) return;
+        var m = e.data;
+        if (!m || m.type !== 'hub-sso-login') return;
+        var reply = function (r) {
+          r.type = 'hub-sso-result';
+          r.id = m.id;
+          window.parent.postMessage(r, HUB);
+        };
+        login(m.panel, String(m.login || ''), String(m.password || ''))
+          .then(function () { reply({ ok: true }); })
+          .catch(function (err) { reply({ ok: false, status: err.status || 0, error: err.message }); });
+      });
+
+      window.parent.postMessage({ type: 'hub-sso-ready' }, HUB);
+    })();
+  </script>
+</body>
+</html>

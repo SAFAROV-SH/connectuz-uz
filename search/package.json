@@ -1,0 +1,32 @@
+{
+  "name": "connect-price-radar",
+  "version": "2.0.0",
+  "description": "Uzum / Yandex Market / Asaxiy narx monitoringi, taqqoslash va sotish narxi kalkulyatori (React + Node.js)",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "xvfb-run -a --server-args='-screen 0 1440x900x24' node server.js",
+    "start:raw": "node server.js",
+    "build": "npm --prefix web run build",
+    "web:install": "npm --prefix web install",
+    "web:dev": "npm --prefix web run dev",
+    "test": "node test/run.js",
+    "test:ai": "node test/ai.js",
+    "test:reviews": "node test/reviews.js",
+    "test:keywords": "node test/keywords.js",
+    "test:benefits": "node test/benefits.js",
+    "test:sample": "node test/sample.js",
+    "test:products": "node test/products.js",
+    "test:suppliers": "node test/suppliers.js",
+    "test:moderation": "node test/moderation.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "cheerio": "^1.1.2",
+    "express": "^5.2.1",
+    "mongodb": "^7.6.0",
+    "mysql2": "^3.24.4",
+    "playwright-core": "^1.62.1",
+    "undici": "^7.17.0"
+  }
+}
